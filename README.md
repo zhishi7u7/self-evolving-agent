@@ -178,6 +178,34 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - 用量：实际调用 103 次 + 缓存命中 291 次，约 10.8 万 tokens。
 - 报告：[results/intent-quick2/report.md](results/intent-quick2/report.md)，prompt：[results/intent-quick2/v001.txt](results/intent-quick2/v001.txt)。
 
+### 多种子实验（intent 任务，`--quick`，每组独立缓存）
+
+| seed | baseline test | final test | final train | final val | final canary | 接受/版本 |
+|---|---|---|---|---|---|---|
+| 1 | 90.0% | 95.0% | 100.0% | 95.0% | 100.0% | 2/5 |
+| 2 | 85.0% | 85.0% | 92.5% | 90.0% | 66.7% | 1/4 |
+| 3 | 90.0% | 100.0% | 100.0% | 95.0% | 100.0% | 2/3 |
+
+- baseline test: **88.3% ± 2.9%**，final test: **93.3% ± 7.6%**（均值 ± 标准差，n=3）。
+- seed 2 的最终 prompt 在 canary 上只有 66.7%，说明单次运行的结果波动不小；完整数据见 [results/seeds.md](results/seeds.md)。
+
+### 消融实验（intent 任务，40/20/20 + 12 canary，`--quick`）
+
+| 配置 | baseline test | final test | final train | final val | final canary | 接受/版本 | 轮数 | 实际调用 |
+|---|---|---|---|---|---|---|---|---|
+| `full` | 90.0% | 100.0% | 97.5% | 95.0% | 100.0% | 3/5 | 3 | 304 |
+| `no_score_gate` | 95.0% | 100.0% | 100.0% | 90.0% | 100.0% | 2/2 | 1 | 186 |
+| `no_canary` | 95.0% | 100.0% | 100.0% | 95.0% | 91.7% | 2/5 | 3 | 272 |
+| `no_audit` | 95.0% | 100.0% | 100.0% | 95.0% | 100.0% | 2/3 | 1 | 186 |
+| `vote1` | 95.0% | 100.0% | 100.0% | 95.0% | 100.0% | 3/4 | 2 | 262 |
+
+- 每组使用独立缓存（`EVOLVE_CACHE_DIR=<run_dir>/cache`），避免跨组复用响应；因此各组的 baseline 是重新采样的，会有 ±1 个样本的波动（train 34–36/40、canary 11–12/12），对比时以各组自己的 baseline 为准。
+- `full` 第 3 轮的候选 v4 被分数门控拒绝（`gain=-0.05`、`track_refund` recall 下降 0.30、macro-F1 下降 0.052），test 仍从 18/20 升到 20/20：门控确实拦下了会退化的候选。
+- `no_canary` 接受了 canary 只有 11/12 的候选 v2，最终 canary 停在 91.7%，而其余配置都是 100%：去掉 canary 契约门后，退化不会被拦。
+- 其余四组 final test 都到了 20/20（20 条 test 的上限），差异主要体现在 canary、轮数和调用量上，说明当前任务偏简单、test 规模偏小，消融区分度有限。
+
+完整结果：[results/ablations.md](results/ablations.md)；复现脚本：`python scripts/run_ablations.py`。
+
 ## 已知局限与下一步
 
 - 当前任务仍是单轮分类、规则可一次归纳，学习曲线很快收敛；下一步应引入多步工具调用、规则依赖顺序、歧义/冲突样例。

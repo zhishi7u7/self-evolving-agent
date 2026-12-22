@@ -36,6 +36,7 @@ def run_one(name: str, spec: dict) -> dict:
         print(f"[skip] {name} already has summary.json")
         return json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
     env = os.environ.copy()
+    env["EVOLVE_CACHE_DIR"] = str(run_dir / "cache")  # fresh cache per ablation, no cross-run reuse
     env.update(spec["env"])
     cmd = [
         sys.executable, "-u", "-m", "selfevolve.evolver",
