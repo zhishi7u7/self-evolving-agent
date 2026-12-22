@@ -1,0 +1,125 @@
+{
+  "name": "refund-routing",
+  "description": "退款工单分流 held-out：同一套规则，不同订单号/日期/金额/描述",
+  "tools": {
+    "refund_request": {
+      "desc": "自动退款：系统直接同意退款",
+      "params": []
+    },
+    "cancel_order": {
+      "desc": "取消订单：订单尚未发货时取消",
+      "params": []
+    },
+    "transfer_to_human": {
+      "desc": "转人工客服处理",
+      "params": []
+    }
+  },
+  "cases": [
+    {
+      "id": "h01",
+      "text": "订单 20001，签收第 2 天，金额 88 元，普通会员，尺码太大，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      }
+    },
+    {
+      "id": "h02",
+      "text": "订单 20002，签收第 3 天，金额 450 元，普通会员，不想要了",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h03",
+      "text": "订单 20003，签收第 11 天，金额 60 元，普通会员，颜色不喜欢",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h04",
+      "text": "订单 20004，尚未发货，金额 99 元，普通会员，买错了",
+      "expected": {
+        "tool": "cancel_order"
+      }
+    },
+    {
+      "id": "h05",
+      "text": "订单 20005，签收第 1 天，金额 39 元，黄金会员，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h06",
+      "text": "订单 20006，签收第 4 天，金额 160 元，普通会员，商品破损",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h07",
+      "text": "订单 20007，签收第 6 天，金额 175 元，普通会员，颜色不喜欢",
+      "expected": {
+        "tool": "refund_request"
+      }
+    },
+    {
+      "id": "h08",
+      "text": "订单 20008，尚未发货，金额 280 元，普通会员，不想要了",
+      "expected": {
+        "tool": "cancel_order"
+      }
+    },
+    {
+      "id": "h09",
+      "text": "订单 20009，签收第 5 天，金额 140 元，铂金会员，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h10",
+      "text": "订单 20010，签收第 2 天，金额 210 元，普通会员，不想要了",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h11",
+      "text": "订单 20011，签收第 8 天，金额 70 元，普通会员，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h12",
+      "text": "订单 20012，签收第 3 天，金额 55 元，普通会员，发错货了",
+      "expected": {
+        "tool": "transfer_to_human"
+      }
+    },
+    {
+      "id": "h13",
+      "text": "订单 20013，签收第 7 天，金额 120 元，普通会员，颜色不喜欢",
+      "expected": {
+        "tool": "refund_request"
+      }
+    },
+    {
+      "id": "h14",
+      "text": "订单 20014，签收第 1 天，金额 66 元，普通会员，尺码太大，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      }
+    },
+    {
+      "id": "h15",
+      "text": "订单 20015，尚未发货，金额 45 元，普通会员，不想要了",
+      "expected": {
+        "tool": "cancel_order"
+      }
+    }
+  ]
+}

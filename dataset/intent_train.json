@@ -1,0 +1,540 @@
+{
+  "name": "train",
+  "description": "Bitext customer support intent subset (4 labels)",
+  "labels": [
+    "cancel_order",
+    "change_order",
+    "get_refund",
+    "track_refund"
+  ],
+  "cases": [
+    {
+      "id": "itr001",
+      "text": "I want assistance to cancel order 52504",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr002",
+      "text": "prfoblems with cancelling order 25525",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr003",
+      "text": "question about cancelling purchase 30257",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr004",
+      "text": "I can no longer afford purchase 84531",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr005",
+      "text": "I am trying to cancel purchase 23434",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr006",
+      "text": "have problems with canceling purchase 67654",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr007",
+      "text": "where do I cancel purchase 19862?",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr008",
+      "text": "help to cancel purchase 42530",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr009",
+      "text": "I have bought some items, help canceling purchase 17592",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr010",
+      "text": "problem with canceling purchase 65302",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr011",
+      "text": "I need help canceling purchase 23446",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr012",
+      "text": "I have a problem with cancelling purchase 87397",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr013",
+      "text": "i nmeed assistance removing some products",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr014",
+      "text": "I cannot remove an article from order 39579",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr015",
+      "text": "i try to sap some items of order 47629",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr016",
+      "text": "add some damn products to order 67983",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr017",
+      "text": "i dont know how to add some products to order 65994",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr018",
+      "text": "how to add an item to order 79878?",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr019",
+      "text": "help correcting order 76683",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr020",
+      "text": "how to edit order 50970?",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr021",
+      "text": "how to swap some goddamn articles of order 59894?",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr022",
+      "text": "how do I switch several items of purchase 58567?",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr023",
+      "text": "updateorder 28047",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr024",
+      "text": "how do i swap several articles of purchase 83242",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr025",
+      "text": "need help to obtain my money back",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr026",
+      "text": "assistance to request my money back",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr027",
+      "text": "rebating 36 dollars",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr028",
+      "text": "I paid $17 for a purchase, assistance obtaining a refund",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr029",
+      "text": "i do not know what i have to do to ask for a rebate of money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr030",
+      "text": "rebating $149",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr031",
+      "text": "I have got to ask for a rebate",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr032",
+      "text": "I want help to ask for my money back",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr033",
+      "text": "I need assistance to get a rebate of my money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr034",
+      "text": "where do i request reimburseents",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr035",
+      "text": "I'm trying to obtain compensations",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr036",
+      "text": "I have paid $49 for a product, I have to get a rebate",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr037",
+      "text": "I'm waiting for a bloody compensation of $182",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr038",
+      "text": "can uhelp me knowing if there are any news on my restitution",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr039",
+      "text": "can ya help me seeing the refnd status",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr040",
+      "text": "i expect a restitution of $55",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr041",
+      "text": "track refund",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr042",
+      "text": "I have got to track the compensation",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr043",
+      "text": "I want to know if there is anything wrong with my refund",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr044",
+      "text": "is it possible to check the status of the rebate?",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr045",
+      "text": "I expect a refund of $124",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr046",
+      "text": "i expect a refund of 39 dollars",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr047",
+      "text": "assistance to see if there are any news on the compensation",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "itr048",
+      "text": "I am waiting for a restitution of $181",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,1533 @@
+{
+  "name": "train",
+  "description": "训练集：进化信号（门控只看它）",
+  "tools": {
+    "refund_request": {
+      "desc": "自动退款：系统直接同意退款",
+      "params": []
+    },
+    "cancel_order": {
+      "desc": "取消订单：订单尚未发货时取消",
+      "params": []
+    },
+    "transfer_to_human": {
+      "desc": "转人工客服处理",
+      "params": []
+    }
+  },
+  "cases": [
+    {
+      "id": "tr001",
+      "text": "订单 10001，签收第 5 天，普通会员，金额 39 元，买错了",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 39,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr002",
+      "text": "订单 10002，签收 6 天了，普通会员，订单金额 59 元，尺码太大，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 6,
+        "amount": 59,
+        "reason": "尺码太大",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr003",
+      "text": "订单 10003，签收第 10 天，会员是普通会员，共 190 元，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 10,
+        "amount": 190,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr004",
+      "text": "订单 10004，已签收 7 天，会员是普通会员，金额 49 元，不想要了",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 49,
+        "reason": "不想要了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr005",
+      "text": "订单 10005，签收 5 天了，会员是普通会员，共 150 元，款式不喜欢，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 150,
+        "reason": "款式不喜欢",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr006",
+      "text": "订单 10006，还未发货，会员是普通会员，金额 210 元，商品破损",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 210,
+        "reason": "商品破损",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr007",
+      "text": "订单 10007，已签收，第 6 天，会员等级：铂金会员，共 168 元，不想要了，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 6,
+        "amount": 168,
+        "reason": "不想要了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr008",
+      "text": "订单 10008，已签收，第 2 天，会员是普通会员，订单金额 150 元，尺码不合适，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 150,
+        "reason": "尺码不合适",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr009",
+      "text": "订单 10009，已签收，第 4 天，会员等级：黄金会员，共 59 元，尺码不合适，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 4,
+        "amount": 59,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr010",
+      "text": "订单 10010，已签收 6 天，会员等级未提供，共 190 元，尺码太大",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": null,
+        "days": 6,
+        "amount": 190,
+        "reason": "尺码太大",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr011",
+      "text": "订单 10011，已签收 3 天，会员等级：普通会员，共 50 元，未收到货，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 50,
+        "reason": "未收到货",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr012",
+      "text": "订单 10012，签收 1 天了，会员是普通会员，订单金额 180 元，不想要了",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 180,
+        "reason": "不想要了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr013",
+      "text": "订单 10013，已发货未签收，铂金会员，金额 88 元，商品有污渍",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "铂金会员",
+        "days": null,
+        "amount": 88,
+        "reason": "商品有污渍",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr014",
+      "text": "订单 10014，已签收 3 天，会员是黄金会员，订单金额 190 元，尺码太大，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 3,
+        "amount": 190,
+        "reason": "尺码太大",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr015",
+      "text": "订单 10015，已签收，第 3 天，会员是普通会员，金额 50 元，商品破损",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 50,
+        "reason": "商品破损",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr016",
+      "text": "订单 10016，已签收 2 天，会员是普通会员，共 49 元，尺码太小，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 49,
+        "reason": "尺码太小",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr017",
+      "text": "订单 10017，已签收，第 7 天，会员等级：普通会员，订单金额 79 元，衣服不合身",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 79,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr018",
+      "text": "订单 10018，已签收，第 6 天，普通会员，共 190 元，商品有质量问题",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 6,
+        "amount": 190,
+        "reason": "商品有质量问题",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr019",
+      "text": "订单 10019，签收第 1 天，会员等级：黄金会员，共 49 元，不想要了，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 1,
+        "amount": 49,
+        "reason": "不想要了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr020",
+      "text": "订单 10020，已发货，快递在途，会员是铂金会员，金额 210 元，未收到货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "铂金会员",
+        "days": null,
+        "amount": 210,
+        "reason": "未收到货",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr021",
+      "text": "订单 10021，订单未发货，普通会员，订单金额 190 元，商品有污渍，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 190,
+        "reason": "商品有污渍",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr022",
+      "text": "订单 10022，已签收 5 天，普通会员，订单金额 59 元，衣服不合身，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 59,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr023",
+      "text": "订单 10023，已发货，快递在途，会员是铂金会员，共 520 元，买错了",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "铂金会员",
+        "days": null,
+        "amount": 520,
+        "reason": "买错了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr024",
+      "text": "订单 10024，订单未发货，铂金会员，共 49 元，商品破损，申请退款",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "铂金会员",
+        "days": 2,
+        "amount": 49,
+        "reason": "商品破损",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr025",
+      "text": "订单 10025，还未发货，会员等级：普通会员，共 128 元，快递丢失，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 128,
+        "reason": "快递丢失",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr026",
+      "text": "订单 10026，已签收，第 1 天，铂金会员，订单金额 79 元，款式不喜欢，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 1,
+        "amount": 79,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr027",
+      "text": "订单 10027，已签收，第 3 天，普通会员，共 49 元，衣服不合身",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 49,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr028",
+      "text": "订单 10028，已签收 7 天，会员是普通会员，订单金额 29 元，尺码太小",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 29,
+        "reason": "尺码太小",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr029",
+      "text": "订单 10029，已签收 2 天，会员是普通会员，共 168 元，衣服不合身",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 168,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr030",
+      "text": "订单 10030，已发货未签收，会员等级：黄金会员，共 220 元，尺码太大",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "黄金会员",
+        "days": null,
+        "amount": 220,
+        "reason": "尺码太大",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr031",
+      "text": "订单 10031，签收 3 天了，会员是黄金会员，订单金额 79 元，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 3,
+        "amount": 79,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr032",
+      "text": "订单 10032，已签收 5 天，会员是普通会员，金额 49 元，买错了，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 49,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr033",
+      "text": "订单 10033，签收第 8 天，会员是普通会员，订单金额 199 元，尺码不合适，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 8,
+        "amount": 199,
+        "reason": "尺码不合适",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr034",
+      "text": "订单 10034，签收 7 天了，会员等级：普通会员，共 68 元，买错了，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 68,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr035",
+      "text": "订单 10035，已签收，第 3 天，会员等级未知，金额 50 元，不想要了，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": null,
+        "days": 3,
+        "amount": 50,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr036",
+      "text": "订单 10036，已签收，第 1 天，普通会员，订单金额 199 元，尺码太小",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 199,
+        "reason": "尺码太小",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr037",
+      "text": "订单 10037，未发货，会员等级：普通会员，共 68 元，尺码太大，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 68,
+        "reason": "尺码太大",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr038",
+      "text": "订单 10038，已签收但未说明签收天数，会员是普通会员，金额 50 元，不想要了，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": null,
+        "amount": 50,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr039",
+      "text": "订单 10039，签收 2 天了，普通会员，共 49 元，款式不喜欢，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 49,
+        "reason": "款式不喜欢",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr040",
+      "text": "订单 10040，签收 2 天了，普通会员，共 180 元，申请价保，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 180,
+        "reason": "申请价保",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr041",
+      "text": "订单 10041，已签收，第 3 天，会员等级：普通会员，订单金额 199 元，颜色不喜欢，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 199,
+        "reason": "颜色不喜欢",
+        "boundary": true,
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr042",
+      "text": "订单 10042，已发货，快递在途，会员是普通会员，共 199 元，申请价保",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "普通会员",
+        "days": null,
+        "amount": 199,
+        "reason": "申请价保",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr043",
+      "text": "订单 10043，已签收 14 天，会员等级：普通会员，共 99 元，尺码太大，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 14,
+        "amount": 99,
+        "reason": "尺码太大",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr044",
+      "text": "订单 10044，签收第 7 天，普通会员，金额 99 元，买错了，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 99,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr045",
+      "text": "订单 10045，签收第 4 天，黄金会员，共 49 元，款式不喜欢，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 4,
+        "amount": 49,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr046",
+      "text": "订单 10046，已签收，第 4 天，未说明会员等级，金额 49 元，尺码不合适，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": null,
+        "days": 4,
+        "amount": 49,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr047",
+      "text": "订单 10047，签收 3 天了，会员等级：黄金会员，金额 50 元，不想要了，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 3,
+        "amount": 50,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr048",
+      "text": "订单 10048，已发货未签收，会员是普通会员，订单金额 99 元，衣服不合身，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "普通会员",
+        "days": null,
+        "amount": 99,
+        "reason": "衣服不合身",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr049",
+      "text": "订单 10049，签收第 1 天，会员等级：铂金会员，共 99 元，颜色不喜欢",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 1,
+        "amount": 99,
+        "reason": "颜色不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr050",
+      "text": "订单 10050，签收第 3 天，普通会员，共 180 元，尺码太大，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 180,
+        "reason": "尺码太大",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr051",
+      "text": "订单 10051，尚未发货，会员等级：普通会员，共 49 元，尺码太小，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 49,
+        "reason": "尺码太小",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr052",
+      "text": "订单 10052，已签收，第 4 天，会员是普通会员，金额未提供，尺码太小",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 4,
+        "amount": null,
+        "reason": "尺码太小",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr053",
+      "text": "订单 10053，已签收，第 5 天，会员等级：铂金会员，订单金额 80 元，尺码太大",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 5,
+        "amount": 80,
+        "reason": "尺码太大",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr054",
+      "text": "订单 10054，还未发货，黄金会员，订单金额 19 元，未收到货",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "黄金会员",
+        "days": 4,
+        "amount": 19,
+        "reason": "未收到货",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr055",
+      "text": "订单 10055，签收 1 天了，会员等级：普通会员，共 190 元，衣服不合身，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 190,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr056",
+      "text": "订单 10056，签收第 2 天，普通会员，金额 59 元，款式不喜欢，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 59,
+        "reason": "款式不喜欢",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr057",
+      "text": "订单 10057，已签收 7 天，会员是普通会员，订单金额 199 元，尺码不合适，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 199,
+        "reason": "尺码不合适",
+        "boundary": true,
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr058",
+      "text": "订单 10058，已签收 6 天，会员等级：普通会员，共 150 元，买错了",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 6,
+        "amount": 150,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr059",
+      "text": "订单 10059，已签收，第 5 天，会员是普通会员，共 39 元，尺码太小，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 39,
+        "reason": "尺码太小",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr060",
+      "text": "订单 10060，签收第 7 天，会员是普通会员，金额 39 元，买错了",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 7,
+        "amount": 39,
+        "reason": "买错了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr061",
+      "text": "订单 10061，签收第 3 天，普通会员，金额未提供，不想要了，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": null,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr062",
+      "text": "订单 10062，还未发货，黄金会员，共 210 元，发错货了",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "黄金会员",
+        "days": 5,
+        "amount": 210,
+        "reason": "发错货了",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr063",
+      "text": "订单 10063，已签收 4 天，会员是普通会员，金额 200 元，尺码不合适，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 4,
+        "amount": 200,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr064",
+      "text": "订单 10064，已签收，第 1 天，会员等级：普通会员，共 110 元，不想要了，申请退款",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 110,
+        "reason": "不想要了",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr065",
+      "text": "订单 10065，已签收 6 天，会员等级：普通会员，共 59 元，尺码不合适，申请售后",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 6,
+        "amount": 59,
+        "reason": "尺码不合适",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr066",
+      "text": "订单 10066，尚未发货，黄金会员，金额 500 元，不想要了",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "黄金会员",
+        "days": 3,
+        "amount": 500,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr067",
+      "text": "订单 10067，签收 5 天了，会员是普通会员，订单金额 79 元，衣服不合身，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 79,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr068",
+      "text": "订单 10068，未发货，黄金会员，订单金额 199 元，商品有污渍，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "黄金会员",
+        "days": 3,
+        "amount": 199,
+        "reason": "商品有污渍",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr069",
+      "text": "订单 10069，签收第 5 天，普通会员，共 128 元，申请价保",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 128,
+        "reason": "申请价保",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr070",
+      "text": "订单 10070，已签收，第 6 天，铂金会员，金额 199 元，款式不喜欢，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 6,
+        "amount": 199,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr071",
+      "text": "订单 10071，签收 5 天了，会员是普通会员，金额 280 元，不想要了，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": 280,
+        "reason": "不想要了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr072",
+      "text": "订单 10072，签收 3 天了，会员等级：普通会员，订单金额 280 元，衣服不合身",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 280,
+        "reason": "衣服不合身",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr073",
+      "text": "订单 10073，已签收，第 7 天，会员等级：黄金会员，共 190 元，衣服不合身",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 7,
+        "amount": 190,
+        "reason": "衣服不合身",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr074",
+      "text": "订单 10074，尚未发货，会员是普通会员，共 310 元，尺码太大，想退货",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 310,
+        "reason": "尺码太大",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr075",
+      "text": "订单 10075，签收 7 天了，会员等级：铂金会员，金额 110 元，尺码太大",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 7,
+        "amount": 110,
+        "reason": "尺码太大",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr076",
+      "text": "订单 10076，签收 1 天了，会员等级：普通会员，订单金额 199 元，颜色不喜欢，想退货",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 199,
+        "reason": "颜色不喜欢",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr077",
+      "text": "订单 10077，签收 14 天了，会员等级：普通会员，共 68 元，尺码太小",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 14,
+        "amount": 68,
+        "reason": "尺码太小",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr078",
+      "text": "订单 10078，签收第 1 天，普通会员，金额 29 元，拒收，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 1,
+        "amount": 29,
+        "reason": "拒收",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr079",
+      "text": "订单 10079，已签收，第 5 天，铂金会员，订单金额 199 元，衣服不合身，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "铂金会员",
+        "days": 5,
+        "amount": 199,
+        "reason": "衣服不合身",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr080",
+      "text": "订单 10080，已签收 12 天，会员等级：普通会员，共 59 元，款式不喜欢",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 12,
+        "amount": 59,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr081",
+      "text": "订单 10081，未发货，铂金会员，金额 310 元，尺码太大，申请退款",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "铂金会员",
+        "days": 1,
+        "amount": 310,
+        "reason": "尺码太大",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr082",
+      "text": "订单 10082，尚未发货，会员等级：普通会员，金额 88 元，买错了",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 4,
+        "amount": 88,
+        "reason": "买错了",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr083",
+      "text": "订单 10083，已签收，第 10 天，会员是普通会员，共 190 元，衣服不合身",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 10,
+        "amount": 190,
+        "reason": "衣服不合身",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr084",
+      "text": "订单 10084，已发货未签收，普通会员，共 50 元，不想要了",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 50,
+        "reason": "不想要了",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr085",
+      "text": "订单 10085，还未发货，会员是普通会员，共 128 元，快递丢失",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 128,
+        "reason": "快递丢失",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr086",
+      "text": "订单 10086，已发货，快递在途，会员等级：黄金会员，金额 380 元，买错了",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "黄金会员",
+        "days": null,
+        "amount": 380,
+        "reason": "买错了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr087",
+      "text": "订单 10087，签收 2 天了，会员是黄金会员，共 39 元，款式不喜欢，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "黄金会员",
+        "days": 2,
+        "amount": 39,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr088",
+      "text": "订单 10088，签收第 2 天，会员等级：普通会员，金额 29 元，衣服不合身",
+      "expected": {
+        "tool": "refund_request"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 2,
+        "amount": 29,
+        "reason": "衣服不合身",
+        "category": "refund_request"
+      }
+    },
+    {
+      "id": "tr089",
+      "text": "订单 10089，已签收，第 3 天，普通会员，共 68 元，少发了一件",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 68,
+        "reason": "少发了一件",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr090",
+      "text": "订单 10090，已签收 5 天，普通会员，未说明金额，款式不喜欢，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 5,
+        "amount": null,
+        "reason": "款式不喜欢",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr091",
+      "text": "订单 10091，未发货，会员是铂金会员，金额 49 元，未收到货，申请售后",
+      "expected": {
+        "tool": "cancel_order"
+      },
+      "meta": {
+        "shipped": "unshipped",
+        "member": "铂金会员",
+        "days": 5,
+        "amount": 49,
+        "reason": "未收到货",
+        "category": "cancel_order"
+      }
+    },
+    {
+      "id": "tr092",
+      "text": "订单 10092，已发货，快递在途，会员等级：普通会员，金额 128 元，商品有质量问题，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "普通会员",
+        "days": null,
+        "amount": 128,
+        "reason": "商品有质量问题",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr093",
+      "text": "订单 10093，已签收，第 3 天，普通会员，共 79 元，申请换货，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 79,
+        "reason": "申请换货",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr094",
+      "text": "订单 10094，已发货但还没收到，铂金会员，金额 220 元，未收到货，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "铂金会员",
+        "days": null,
+        "amount": 220,
+        "reason": "未收到货",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr095",
+      "text": "订单 10095，已签收，签收天数未知，会员等级：普通会员，金额 68 元，不想要了",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": null,
+        "amount": 68,
+        "reason": "不想要了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr096",
+      "text": "订单 10096，签收第 8 天，会员是普通会员，共 39 元，不想要了，申请售后",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 8,
+        "amount": 39,
+        "reason": "不想要了",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr097",
+      "text": "订单 10097，已发货，快递在途，会员是黄金会员，金额 220 元，商品有污渍，想退货",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "黄金会员",
+        "days": null,
+        "amount": 220,
+        "reason": "商品有污渍",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr098",
+      "text": "订单 10098，已发货，运输中，会员是黄金会员，订单金额 199 元，申请价保",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "in_transit",
+        "member": "黄金会员",
+        "days": null,
+        "amount": 199,
+        "reason": "申请价保",
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr099",
+      "text": "订单 10099，签收 3 天了，普通会员，订单金额 200 元，尺码不合适，申请退款",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 3,
+        "amount": 200,
+        "reason": "尺码不合适",
+        "boundary": true,
+        "category": "transfer_to_human"
+      }
+    },
+    {
+      "id": "tr100",
+      "text": "订单 10100，签收 14 天了，会员等级：普通会员，订单金额 190 元，尺码不合适",
+      "expected": {
+        "tool": "transfer_to_human"
+      },
+      "meta": {
+        "shipped": "signed",
+        "member": "普通会员",
+        "days": 14,
+        "amount": 190,
+        "reason": "尺码不合适",
+        "category": "transfer_to_human"
+      }
+    }
+  ]
+}

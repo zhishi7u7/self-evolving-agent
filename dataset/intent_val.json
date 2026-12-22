@@ -1,0 +1,232 @@
+{
+  "name": "val",
+  "description": "Bitext customer support intent subset (4 labels)",
+  "labels": [
+    "cancel_order",
+    "change_order",
+    "get_refund",
+    "track_refund"
+  ],
+  "cases": [
+    {
+      "id": "iva001",
+      "text": "i can no longer pay fororder 60777 cancel it",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva002",
+      "text": "want asistance canceling order 31146",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva003",
+      "text": "I bought some items, I need help to cancel purchase 15882",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva004",
+      "text": "I want assistance cancelling purchase 89876",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva005",
+      "text": "i need assistance with canceling order 96623",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva006",
+      "text": "i try to edit purchase 93090",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva007",
+      "text": "I want help to remove some products from order 47992",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva008",
+      "text": "need to add an item to purchase 43004 could ya help m",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva009",
+      "text": "change order 11031",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva010",
+      "text": "I need to add some articles to purchase 57516",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva011",
+      "text": "when am i receiving my refund of money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva012",
+      "text": "want assistance asking for refunds of money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva013",
+      "text": "need help obtaining damn rebates of my money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva014",
+      "text": "I don't know how to demand a restitution of my money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva015",
+      "text": "can uhelp me demanding a rebate",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva016",
+      "text": "want help knowing if there are any updates on my refund",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva017",
+      "text": "could uhelp me to know if there are any news on my rebate",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva018",
+      "text": "I'm waiting for a restitution of 23 dollras",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva019",
+      "text": "I want assistance to check my reimbursement status",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "iva020",
+      "text": "i expect a refund of 124 dollars",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    }
+  ]
+}

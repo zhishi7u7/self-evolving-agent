@@ -1,0 +1,232 @@
+{
+  "name": "test",
+  "description": "Bitext customer support intent subset (4 labels)",
+  "labels": [
+    "cancel_order",
+    "change_order",
+    "get_refund",
+    "track_refund"
+  ],
+  "cases": [
+    {
+      "id": "ite001",
+      "text": "I bought some item, cancel order 94467",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite002",
+      "text": "need help canceling purchase 24442",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite003",
+      "text": "can uhelp me cancelling purchazse 49460",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite004",
+      "text": "need help with cancelliing order 19643",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite005",
+      "text": "I ordered some products, how to cancel purchase 42629?",
+      "expected": {
+        "label": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite006",
+      "text": "need help deleting some articles from order 86980",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite007",
+      "text": "help me to add several items to order 25931",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite008",
+      "text": "I want to remove an item from order 24195, I need hepl",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite009",
+      "text": "i want help to update order 58660",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite010",
+      "text": "how do I remove something from order 74324?",
+      "expected": {
+        "label": "change_order"
+      },
+      "meta": {
+        "label": "change_order",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite011",
+      "text": "where do i ask for a refund",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite012",
+      "text": "want assistance receiving a refund of money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite013",
+      "text": "rebate $155",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite014",
+      "text": "how could i get a retsitution of my money",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite015",
+      "text": "I paid $71 for this purchase, how can I get a rebate?",
+      "expected": {
+        "label": "get_refund"
+      },
+      "meta": {
+        "label": "get_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite016",
+      "text": "I am waiting for a compensation of $140",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite017",
+      "text": "what do I have to do to see the rebate status?",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite018",
+      "text": "I do not know what I need to do to track the restitution",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite019",
+      "text": "I am waiting for a reimbursement of $124",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    },
+    {
+      "id": "ite020",
+      "text": "any news on my bloody reimbursement",
+      "expected": {
+        "label": "track_refund"
+      },
+      "meta": {
+        "label": "track_refund",
+        "boundary": false
+      }
+    }
+  ]
+}
