@@ -1,0 +1,681 @@
+{
+  "task": "dialogue",
+  "split_file": "dialogue_test_big.json",
+  "prompt_file": "results/dialogue_quick3/v002.txt",
+  "prompt_len": 1187,
+  "passed": 48,
+  "total": 54,
+  "accuracy": 0.8889,
+  "accuracy_ci": [
+    0.7781,
+    0.9481
+  ],
+  "macro_f1": 0.9151,
+  "balanced_accuracy": 0.9306,
+  "per_class": {
+    "ask_clarification": {
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 6,
+      "predicted": 9
+    },
+    "cancel_order": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 3,
+      "predicted": 3
+    },
+    "deny": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "support": 12,
+      "predicted": 9
+    },
+    "escalate_human": {
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "support": 18,
+      "predicted": 18
+    },
+    "issue_refund": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 9,
+      "predicted": 9
+    },
+    "issue_replacement": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6,
+      "predicted": 6
+    }
+  },
+  "confusion": {
+    "ask_clarification": {
+      "ask_clarification": 6
+    },
+    "cancel_order": {
+      "cancel_order": 3
+    },
+    "deny": {
+      "deny": 9,
+      "escalate_human": 3
+    },
+    "escalate_human": {
+      "ask_clarification": 3,
+      "escalate_human": 15
+    },
+    "issue_refund": {
+      "issue_refund": 9
+    },
+    "issue_replacement": {
+      "issue_replacement": 6
+    }
+  },
+  "errors": 0,
+  "calls": 54,
+  "failed_calls": 2,
+  "seconds": 368.5,
+  "details": [
+    {
+      "id": "dte005",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte037",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte016",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte033",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte049",
+      "passed": false,
+      "tool": "ask_clarification",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got ask_clarification",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte025",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte052",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte007",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte032",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte017",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte026",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte050",
+      "passed": false,
+      "tool": "ask_clarification",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got ask_clarification",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte012",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte044",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte003",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte030",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte024",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte035",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte028",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte018",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte019",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte046",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte023",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte034",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte031",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte004",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte022",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte045",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte039",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte047",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte015",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte020",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte006",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte043",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte000",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte010",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte040",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte048",
+      "passed": false,
+      "tool": "ask_clarification",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got ask_clarification",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte011",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte053",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte021",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte038",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte013",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte002",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte001",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte027",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte051",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte008",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte029",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte036",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte009",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte014",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte041",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "dte042",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": null,
+      "order": null,
+      "error": false,
+      "calls": 1
+    }
+  ]
+}

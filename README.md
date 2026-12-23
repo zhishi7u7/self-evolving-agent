@@ -298,6 +298,20 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 ![多步工具调用任务学习曲线](results/toolflow_quick3/learning_curve.png)
 
+### 扩大 test 集复核（54 条，新 seed 20261224）
+
+为避免 18–20 条 test 的偶然性，用新的数据 seed 生成 54 条 held-out test（每场景 3 条），对已得到的 final prompt 重新评测（`scripts/eval_split.py`）：
+
+| 任务 | prompt | test (54) | 95% CI | macro-F1 | 调用 |
+|---|---|---|---|---|---|
+| dialogue | 初始 prompt | 20/54 = 37.0% | [25.4%, 50.4%] | 0.387 | 54 |
+| dialogue | `dialogue_quick3/v002` | **48/54 = 88.9%** | [77.8%, 94.8%] | 0.915 | 54 |
+| toolflow | 初始 prompt | 22/54 = 40.7% | [28.7%, 54.0%] | 0.418 | 112 |
+| toolflow | `toolflow_quick3/v004` | **49/54 = 90.7%** | [80.1%, 96.0%] | 0.924 | 108 |
+
+- 与 18 条 test 的结果（dialogue 88.9%、toolflow 94.4%）一致，说明之前的提升不是小样本偶然；但 95% CI 仍较宽（约 ±7–9 个百分点）。
+- 结果文件：[results/dialogue_bigtest_baseline.json](results/dialogue_bigtest_baseline.json)、[results/dialogue_bigtest_final.json](results/dialogue_bigtest_final.json)、[results/toolflow_bigtest_baseline.json](results/toolflow_bigtest_baseline.json)、[results/toolflow_bigtest_final.json](results/toolflow_bigtest_final.json)。
+
 ## 已知局限与下一步
 
 - 单轮 intent 任务上 test 已到 20/20 上限（消融区分度有限），且与 GEPA 都能到 100%；多轮 dialogue（静态多轮文本）test 44.4% → 88.9%；多步工具调用 toolflow（有工具返回与轨迹计分）test 50.0% → 94.4%。
