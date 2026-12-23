@@ -266,4 +266,4 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - dialogue 任务对隐藏规则的训练覆盖度很敏感：随机采样版本 evolver 3 轮无接受，规则场景均衡版本 2 轮收敛；后续可以研究自动化的规则覆盖度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
-- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线目前只比了 intent 和 dialogue 两个任务的 test 准确率，尚未比较 token 成本与方差。
+- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线目前只在 intent 上跑完（dialogue 正在后台运行），尚未比较 token 成本与方差。
