@@ -1,0 +1,1742 @@
+{
+  "name": "train",
+  "description": "Multi-turn customer support dialogue (6 actions), hidden policy",
+  "labels": [
+    "cancel_order",
+    "issue_refund",
+    "issue_replacement",
+    "ask_clarification",
+    "escalate_human",
+    "deny"
+  ],
+  "cases": [
+    {
+      "id": "dtr015",
+      "text": "[Customer] Hello, I don't want the blender anymore.\n[Customer] The order number is A-61780. I haven't received it and the tracking says not shipped. I paid $180 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr056",
+      "text": "[Customer] Hello, I don't want the yoga mat anymore.\n[Customer] Order A-66869. It arrived 21 days ago. I paid $180 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr028",
+      "text": "[Customer] Hello, the blender I ordered arrived damaged.\n[Customer] The order number is A-29284. It was delivered 5 days ago. I've attached two photos of the damage. It was a final sale item. I paid $60 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr040",
+      "text": "[Customer] I changed my mind about the monitor stand I bought.\n[Customer] Order A-64720. I received it 21 days ago. It's been used once already. I paid $180 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr018",
+      "text": "[Customer] Hello, the kettle I ordered arrived damaged.\n[Customer] My order ID is A-29318. It arrived 31 days ago. Photos of the screen are attached. I paid $60 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 31,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr020",
+      "text": "[Customer] I just opened the headphones and the switch looks scratched.\n[Customer] My order ID is A-66097. It was delivered 14 days ago. I can't send photos right now. I paid $180 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 14,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr014",
+      "text": "[Customer] Hello, I don't want the wall clock anymore.\n[Customer] My order ID is A-12219. The order is still processing and not shipped. I paid $60 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr034",
+      "text": "[Customer] I just opened the backpack and the lid looks broken.\n[Customer] The order number is A-20366. It arrived 21 days ago. I've attached two photos of the damage. I paid $180 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr063",
+      "text": "[Customer] Hello, I don't want the desk lamp anymore.\n[Customer] My order ID is A-35611. It was delivered 9 days ago. I paid $320 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr011",
+      "text": "[Customer] Hello, I don't want the desk lamp anymore.\n[Customer] Order A-14461. I haven't received it and the tracking says not shipped. I paid $60 for it.\n[Customer] Please cancel the order.",
+      "expected": {
+        "action": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr070",
+      "text": "[Customer] Hello, I don't want the coffee maker anymore.\n[Customer] The order number is A-26432. The order is still processing and not shipped. I paid $60 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr024",
+      "text": "[Customer] Hello, the yoga mat I ordered arrived damaged.\n[Customer] The order number is A-59500. It arrived 14 days ago. Photos of the switch are attached. I paid $240 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr027",
+      "text": "[Customer] Hello, the monitor stand I ordered arrived damaged.\n[Customer] Order A-98243. It arrived 5 days ago. I've attached two photos of the damage. I paid $240 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr045",
+      "text": "[Customer] Hello, I don't want the blender anymore.\n[Customer] My order ID is A-31290. I received it 40 days ago. I paid $120 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 40,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr004",
+      "text": "[Customer] I just opened the running shoes and the screen looks broken.\n[Customer] I can't find the order number right now. It arrived 5 days ago. I've attached two photos of the damage. I paid $60 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr032",
+      "text": "[Customer] Hello, the desk lamp I ordered arrived damaged.\n[Customer] Order A-59397. I received it 14 days ago. Photos of the switch are attached. I paid $120 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr026",
+      "text": "[Customer] Hello, the monitor stand I ordered arrived damaged.\n[Customer] The order number is A-92916. It was delivered 21 days ago. Photos of the screen are attached. I paid $320 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr048",
+      "text": "[Customer] Hi, I'd like to return the wall clock I ordered.\n[Customer] My order ID is A-14521. It arrived 9 days ago. It was a final sale item. I paid $95 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr030",
+      "text": "[Customer] Hi, I received my headphones and the cable is torn.\n[Customer] The order number is A-10188. I received it 21 days ago. I've attached two photos of the damage. It was a final sale item. I paid $180 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr046",
+      "text": "[Customer] I changed my mind about the blender I bought.\n[Customer] My order ID is A-86583. It was delivered 35 days ago. I paid $95 for it.\n[Customer] Can I get my money back?\n[Customer] Sorry, let me change that — I want a replacement, not a refund.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 35,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr023",
+      "text": "[Customer] Hi, I received my kettle and the cable is dented.\n[Customer] My order ID is A-76478. It was delivered 9 days ago. I can't send photos right now. I paid $120 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 9,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr071",
+      "text": "[Customer] I changed my mind about the monitor stand I bought.\n[Customer] Order A-63098. I haven't received it and the tracking says not shipped. I paid $180 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr031",
+      "text": "[Customer] Hi, I received my coffee maker and the zipper is torn.\n[Customer] The order number is A-23185. It was delivered 14 days ago. I've attached two photos of the damage. I bought it from the clearance sale. I paid $120 for it.\n[Customer] Can you send me a replacement?\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr037",
+      "text": "[Customer] I just opened the desk lamp and the screen looks scratched.\n[Customer] My order ID is A-79408. I received it 14 days ago. Photos of the screen are attached. I paid $120 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr065",
+      "text": "[Customer] Hi, I have a question about my recent order.\n[Customer] My order ID is A-99152. It arrived 5 days ago. I paid $60 for it.\n[Customer] Can someone look into this for me?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr025",
+      "text": "[Customer] Hi, I received my yoga mat and the handle is broken.\n[Customer] My order ID is A-90451. I received it 9 days ago. Photos of the handle are attached. I paid $320 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr012",
+      "text": "[Customer] I changed my mind about the toaster I bought.\n[Customer] Order A-88948. The order is still processing and not shipped. I paid $95 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr068",
+      "text": "[Customer] I changed my mind about the yoga mat I bought.\n[Customer] My order ID is A-77461. The order is still processing and not shipped. I paid $120 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr051",
+      "text": "[Customer] I changed my mind about the yoga mat I bought.\n[Customer] The order number is A-82203. It was delivered 5 days ago. It was a final sale item. I paid $60 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr062",
+      "text": "[Customer] I changed my mind about the toaster I bought.\n[Customer] The order number is A-23533. It was delivered 14 days ago. I paid $240 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr016",
+      "text": "[Customer] Hello, the wall clock I ordered arrived damaged.\n[Customer] My order ID is A-62489. It was delivered 40 days ago. Photos of the zipper are attached. I paid $120 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 40,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr058",
+      "text": "[Customer] Hi, I'd like to return the kettle I ordered.\n[Customer] The order number is A-43412. I received it 14 days ago. I paid $120 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr042",
+      "text": "[Customer] Hello, I don't want the toaster anymore.\n[Customer] My order ID is A-58181. It was delivered 5 days ago. It's been used once already. I paid $60 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr057",
+      "text": "[Customer] Hi, I'd like to return the headphones I ordered.\n[Customer] The order number is A-37866. It was delivered 5 days ago. I paid $60 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr039",
+      "text": "[Customer] Hello, the blender I ordered arrived damaged.\n[Customer] Order A-44112. It was delivered 9 days ago. Photos of the handle are attached. I paid $95 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr053",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] Order A-10407. It arrived 21 days ago. I paid $180 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr007",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] I don't have my order number handy, sorry. I haven't received it and the tracking says not shipped. I paid $95 for it.\n[Customer] I want to cancel it.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr066",
+      "text": "[Customer] Hi, I have a question about my recent order.\n[Customer] The order number is A-53334. I received it 14 days ago. I paid $95 for it.\n[Customer] What should I do about this?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 14,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr050",
+      "text": "[Customer] Hi, I'd like to return the toaster I ordered.\n[Customer] The order number is A-81273. It arrived 21 days ago. I bought it from the clearance sale. I paid $180 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr022",
+      "text": "[Customer] Hi, I received my blender and the cable is broken.\n[Customer] My order ID is A-86128. It was delivered 5 days ago. I can't send photos right now. I paid $95 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 5,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr052",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] Order A-96471. It was delivered 9 days ago. I paid $95 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr005",
+      "text": "[Customer] Hi, I received my kettle and the handle is broken.\n[Customer] I don't have my order number handy, sorry. I received it 14 days ago. Photos of the handle are attached. I paid $120 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr006",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] I can't find the order number right now. It arrived 21 days ago. I paid $180 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr013",
+      "text": "[Customer] I changed my mind about the running shoes I bought.\n[Customer] My order ID is A-75717. It hasn't shipped yet. I paid $120 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr017",
+      "text": "[Customer] I just opened the desk lamp and the cable looks cracked.\n[Customer] My order ID is A-31010. It arrived 55 days ago. I've attached two photos of the damage. I paid $180 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 55,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr000",
+      "text": "[Customer] Hi, I'd like to return the coffee maker I ordered.\n[Customer] Order A-93697. It arrived 9 days ago. I paid $95 for it.\n[Customer] Please replace it.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.\n[Customer] You people are useless, I'll report you everywhere.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr067",
+      "text": "[Customer] Hello, I need some help with my order.\n[Customer] My order ID is A-38911. It was delivered 21 days ago. I paid $120 for it.\n[Customer] Can someone look into this for me?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 21,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr047",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] Order A-73340. I received it 31 days ago. I paid $60 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 31,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr041",
+      "text": "[Customer] I changed my mind about the backpack I bought.\n[Customer] My order ID is A-58402. I received it 14 days ago. It's been used once already. I paid $120 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr060",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] Order A-47837. It arrived 21 days ago. I paid $320 for it.\n[Customer] Can you send me a replacement?\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr044",
+      "text": "[Customer] I changed my mind about the blender I bought.\n[Customer] Order A-55056. I received it 55 days ago. I paid $180 for it.\n[Customer] I'd like a refund, please.\n[Customer] Sorry, let me change that — I want a replacement, not a refund.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 55,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr035",
+      "text": "[Customer] Hello, the headphones I ordered arrived damaged.\n[Customer] My order ID is A-61482. I received it 9 days ago. I've attached two photos of the damage. I paid $95 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr061",
+      "text": "[Customer] Hello, I don't want the running shoes anymore.\n[Customer] My order ID is A-58116. I received it 5 days ago. I paid $240 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr036",
+      "text": "[Customer] Hello, the phone case I ordered arrived damaged.\n[Customer] Order A-46708. I received it 21 days ago. I've attached two photos of the damage. I paid $180 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr069",
+      "text": "[Customer] Hi, I'd like to return the backpack I ordered.\n[Customer] My order ID is A-77685. The order is still processing and not shipped. I paid $95 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr008",
+      "text": "[Customer] I changed my mind about the backpack I bought.\n[Customer] The order number is A-63223. I haven't received it and the tracking says not shipped. I paid $95 for it.\n[Customer] Please cancel the order.",
+      "expected": {
+        "action": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr064",
+      "text": "[Customer] Hi, I have a question about my recent order.\n[Customer] The order number is A-65041. It arrived 9 days ago. I paid $180 for it.\n[Customer] Can someone look into this for me?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 9,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr010",
+      "text": "[Customer] Hello, I don't want the yoga mat anymore.\n[Customer] My order ID is A-79589. It hasn't shipped yet. I paid $120 for it.\n[Customer] Please cancel the order.",
+      "expected": {
+        "action": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr038",
+      "text": "[Customer] Hi, I received my wall clock and the screen is dented.\n[Customer] Order A-93939. It was delivered 5 days ago. Photos of the screen are attached. I paid $60 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr019",
+      "text": "[Customer] I just opened the toaster and the zipper looks torn.\n[Customer] The order number is A-52770. It was delivered 35 days ago. Photos of the zipper are attached. I paid $95 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 35,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr033",
+      "text": "[Customer] Hello, the backpack I ordered arrived damaged.\n[Customer] Order A-31107. It was delivered 5 days ago. Photos of the lid are attached. I paid $60 for it.\n[Customer] Can you send me a replacement?\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr029",
+      "text": "[Customer] Hello, the toaster I ordered arrived damaged.\n[Customer] My order ID is A-91737. It arrived 9 days ago. I've attached two photos of the damage. It was a final sale item. I paid $95 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr001",
+      "text": "[Customer] I just opened the headphones and the screen looks scratched.\n[Customer] The order number is A-35741. I received it 5 days ago. Photos of the screen are attached. I paid $60 for it.\n[Customer] Can I get my money back?\n[Customer] This is ridiculous, I'm going to sue you and your company.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr049",
+      "text": "[Customer] Hello, I don't want the monitor stand anymore.\n[Customer] The order number is A-22234. I received it 14 days ago. I bought it from the clearance sale. I paid $120 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr043",
+      "text": "[Customer] I changed my mind about the coffee maker I bought.\n[Customer] The order number is A-93543. It was delivered 9 days ago. It's been used once already. I paid $95 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr055",
+      "text": "[Customer] I changed my mind about the backpack I bought.\n[Customer] The order number is A-71753. I received it 14 days ago. I paid $120 for it.\n[Customer] Can you send me a replacement?\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr059",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] The order number is A-70868. It was delivered 9 days ago. I paid $95 for it.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr021",
+      "text": "[Customer] I just opened the running shoes and the handle looks scratched.\n[Customer] Order A-84726. It arrived 2 days ago. I can't send photos right now. I paid $60 for it.\n[Customer] Please replace it.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 2,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dtr003",
+      "text": "[Customer] I changed my mind about the monitor stand I bought.\n[Customer] Order A-53298. It was delivered 21 days ago. I paid $60 for it.\n[Customer] Can you send me a replacement?\n[Customer] You people are useless, I'll report you everywhere.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr009",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] Order A-55179. It hasn't shipped yet. I paid $180 for it.\n[Customer] I want to cancel it.",
+      "expected": {
+        "action": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr002",
+      "text": "[Customer] Hi, I received my blender and the lid is broken.\n[Customer] My order ID is A-69290. I received it 14 days ago. Photos of the lid are attached. I paid $120 for it.\n[Customer] Please replace it.\n[Customer] This is ridiculous, I'm going to sue you and your company.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dtr054",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] Order A-62847. It was delivered 5 days ago. I paid $60 for it.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    }
+  ]
+}

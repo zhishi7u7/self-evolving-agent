@@ -19,6 +19,7 @@ Fixed seed for reproducibility.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import random
 from pathlib import Path
@@ -409,11 +410,17 @@ def build_canary(rng: random.Random) -> list[dict]:
 
 
 def main() -> None:
-    rng = random.Random(20261223)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=20261223)
+    ap.add_argument("--test-mult", type=int, default=1)
+    ap.add_argument("--val-mult", type=int, default=1)
+    ap.add_argument("--suffix", default="")
+    args = ap.parse_args()
+    rng = random.Random(args.seed)
     OUT.mkdir(parents=True, exist_ok=True)
 
     def dump(split: str, cases: list[dict], desc: str) -> None:
-        path = OUT / f"toolflow_{split}.json"
+        path = OUT / f"toolflow_{split}{args.suffix}.json"
         path.write_text(
             json.dumps(
                 {"name": split, "description": desc, "labels": ACTIONS, "cases": cases},
@@ -427,8 +434,8 @@ def main() -> None:
         print(f"{path.name}: {len(cases)} cases {counts}")
 
     train = build_split(rng, 4, "tft")
-    val = build_split(rng, 1, "tfv")
-    test = build_split(rng, 1, "tfe")
+    val = build_split(rng, args.val_mult, "tfv")
+    test = build_split(rng, args.test_mult, "tfe")
     canary = build_canary(rng)
 
     dump("train", train, "Multi-step tool-calling customer support (6 actions), hidden policy")

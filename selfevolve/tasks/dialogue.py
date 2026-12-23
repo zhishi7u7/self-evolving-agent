@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -63,7 +64,8 @@ class DialogueTask(BaseTask):
     name = "dialogue"
 
     def load(self, split: str) -> dict:
-        path = DATASET_DIR / f"dialogue_{split}.json"
+        suffix = os.environ.get("EVOLVE_DATA_SUFFIX", "")
+        path = DATASET_DIR / f"dialogue_{split}{suffix}.json"
         if not path.exists():
             raise FileNotFoundError(
                 f"缺少数据集 {path}；先运行 python scripts/prepare_dialogue_dataset.py"

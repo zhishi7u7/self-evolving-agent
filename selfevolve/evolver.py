@@ -507,6 +507,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--no-crossover", action="store_true")
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--train-size", type=int, default=None)
+    p.add_argument("--val-size", type=int, default=None)
+    p.add_argument("--test-size", type=int, default=None)
     p.add_argument("--quick", action="store_true", help="cheap real-API preset: 40/20/20 subset, vote=2, 1 candidate/round")
     return p
 
@@ -542,9 +545,9 @@ def main(argv=None) -> dict:
     task = get_task(args.task)
     splits = {s: task.load(s) for s in ("train", "val", "test", "canary")}
     if args.quick:
-        splits["train"] = task.probe_subset(splits["train"], 40)
-        splits["val"] = task.probe_subset(splits["val"], 20)
-        splits["test"] = task.probe_subset(splits["test"], 20)
+        splits["train"] = task.probe_subset(splits["train"], args.train_size or 40)
+        splits["val"] = task.probe_subset(splits["val"], args.val_size or 20)
+        splits["test"] = task.probe_subset(splits["test"], args.test_size or 20)
     usage = UsageTracker()
     if args.backend == "mock":
         mock_cls = MockIntentBackend if task.name == "intent" else MockBackend

@@ -18,6 +18,7 @@ Fixed seed for reproducibility.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import random
 from pathlib import Path
@@ -413,11 +414,17 @@ def build_canary(rng: random.Random) -> list[dict]:
 
 
 def main() -> None:
-    rng = random.Random(20261223)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=20261223)
+    ap.add_argument("--test-mult", type=int, default=1)
+    ap.add_argument("--val-mult", type=int, default=1)
+    ap.add_argument("--suffix", default="")
+    args = ap.parse_args()
+    rng = random.Random(args.seed)
     OUT.mkdir(parents=True, exist_ok=True)
 
     def dump(split: str, cases: list[dict], desc: str) -> None:
-        path = OUT / f"dialogue_{split}.json"
+        path = OUT / f"dialogue_{split}{args.suffix}.json"
         path.write_text(
             json.dumps(
                 {"name": split, "description": desc, "labels": ACTIONS, "cases": cases},
@@ -430,9 +437,9 @@ def main() -> None:
             counts[c["expected"]["action"]] = counts.get(c["expected"]["action"], 0) + 1
         print(f"{path.name}: {len(cases)} cases {counts}")
 
-    train = build_split(rng, 4, "dtr")      # 18 scenarios x 4 = 72
-    val = build_split(rng, 1, "dva")        # 18
-    test = build_split(rng, 1, "dte")       # 18
+    train = build_split(rng, 4, "dtr")                      # 18 scenarios x 4 = 72
+    val = build_split(rng, args.val_mult, "dva")            # 18 x val_mult
+    test = build_split(rng, args.test_mult, "dte")          # 18 x test_mult
     canary = build_canary(rng)
 
     dump("train", train, "Multi-turn customer support dialogue (6 actions), hidden policy")

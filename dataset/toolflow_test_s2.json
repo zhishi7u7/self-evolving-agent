@@ -1,0 +1,1877 @@
+{
+  "name": "test",
+  "description": "Multi-step tool-calling customer support (6 actions), hidden policy",
+  "labels": [
+    "cancel_order",
+    "issue_refund",
+    "issue_replacement",
+    "ask_clarification",
+    "escalate_human",
+    "deny"
+  ],
+  "cases": [
+    {
+      "id": "tfe004",
+      "text": "[Customer] Hi, I'd like to return the yoga mat I ordered.\n[Customer] I don't have my order number handy, sorry.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": null
+      }
+    },
+    {
+      "id": "tfe044",
+      "text": "[Customer] I changed my mind about the running shoes I bought.\n[Customer] My order ID is A-68705.\n[Customer] I'd like a refund, please.\n[Customer] Sorry, let me change that — I want a replacement, not a refund.",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-68705",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe052",
+      "text": "[Customer] Hi, I'd like to return the kettle I ordered.\n[Customer] My order ID is A-72037.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-72037",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe046",
+      "text": "[Customer] Hello, I don't want the headphones anymore.\n[Customer] My order ID is A-92601.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-92601",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 320,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe009",
+      "text": "[Customer] Hi, I'd like to return the backpack I ordered.\n[Customer] Order A-23163.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-23163",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe019",
+      "text": "[Customer] I just opened the headphones and the base looks scratched.\n[Customer] The order number is A-98223. Photos of the base are attached.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-98223",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 240,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe027",
+      "text": "[Customer] Hi, I received my kettle and the base is scratched.\n[Customer] My order ID is A-81403. Photos of the base are attached.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-81403",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe023",
+      "text": "[Customer] I just opened the coffee maker and the zipper looks dented.\n[Customer] The order number is A-30335. Photos of the zipper are attached.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-30335",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe041",
+      "text": "[Customer] I changed my mind about the yoga mat I bought.\n[Customer] Order A-59007.\n[Customer] I'd prefer a replacement.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-59007",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe028",
+      "text": "[Customer] Hello, the phone case I ordered arrived damaged.\n[Customer] My order ID is A-44231. Photos of the cable are attached.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-44231",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe000",
+      "text": "[Customer] Hello, I don't want the phone case anymore.\n[Customer] My order ID is A-80946.\n[Customer] I'd like a refund, please.\n[Customer] This is ridiculous, I'm going to sue you and your company.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-80946",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe010",
+      "text": "[Customer] Hello, I don't want the coffee maker anymore.\n[Customer] Order A-87046.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-87046",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe011",
+      "text": "[Customer] I changed my mind about the monitor stand I bought.\n[Customer] Order A-39850.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-39850",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe007",
+      "text": "[Customer] Hello, I don't want the blender anymore.\n[Customer] My order ID is A-37943.\n[Customer] Can you cancel this order?",
+      "expected": {
+        "action": "cancel_order",
+        "trajectory": [
+          "get_order",
+          "cancel_order"
+        ]
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-37943",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe006",
+      "text": "[Customer] Hello, I don't want the wall clock anymore.\n[Customer] Order A-25097.\n[Customer] I want to cancel it.",
+      "expected": {
+        "action": "cancel_order",
+        "trajectory": [
+          "get_order",
+          "cancel_order"
+        ]
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-25097",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe018",
+      "text": "[Customer] Hi, I received my backpack and the handle is cracked.\n[Customer] My order ID is A-40205. I've attached two photos of the damage.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-40205",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 320,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe029",
+      "text": "[Customer] Hi, I received my phone case and the zipper is scratched.\n[Customer] My order ID is A-40617. Photos of the zipper are attached.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-40617",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe030",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] Order A-32265. I've used it a couple of times.\n[Customer] Please refund me.\n[Customer] Sorry, let me change that — I want a replacement, not a refund.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-32265",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe050",
+      "text": "[Customer] Hello, I need some help with my order.\n[Customer] The order number is A-82282.\n[Customer] What should I do about this?",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-82282",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe036",
+      "text": "[Customer] I changed my mind about the backpack I bought.\n[Customer] The order number is A-64751.\n[Customer] Please replace it.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-64751",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe037",
+      "text": "[Customer] I changed my mind about the running shoes I bought.\n[Customer] Order A-56742.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-56742",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe049",
+      "text": "[Customer] Hello, I need some help with my order.\n[Customer] Order A-62225.\n[Customer] What should I do about this?",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 14,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-62225",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe014",
+      "text": "[Customer] I just opened the headphones and the base looks scratched.\n[Customer] My order ID is A-38551. I've attached two photos of the damage.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 55,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-38551",
+          "status": "delivered",
+          "days_since_delivery": 55,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe035",
+      "text": "[Customer] Hi, I'd like to return the wall clock I ordered.\n[Customer] Order A-88558.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 31,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-88558",
+          "status": "delivered",
+          "days_since_delivery": 31,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe002",
+      "text": "[Customer] I just opened the monitor stand and the switch looks broken.\n[Customer] My order ID is A-65892. I've attached two photos of the damage.\n[Customer] Please replace it.\n[Customer] This is ridiculous, I'm going to sue you and your company.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-65892",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe053",
+      "text": "[Customer] I changed my mind about the headphones I bought.\n[Customer] Order A-67311.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-67311",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe032",
+      "text": "[Customer] Hello, I don't want the toaster anymore.\n[Customer] Order A-51158. I've used it a couple of times.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-51158",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe048",
+      "text": "[Customer] Hi, I have a question about my recent order.\n[Customer] The order number is A-42407.\n[Customer] I'd like some help with this, please.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 21,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-42407",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe013",
+      "text": "[Customer] Hello, the kettle I ordered arrived damaged.\n[Customer] My order ID is A-46643. I've attached two photos of the damage.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 31,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-46643",
+          "status": "delivered",
+          "days_since_delivery": 31,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe042",
+      "text": "[Customer] Hi, I'd like to return the blender I ordered.\n[Customer] Order A-44020.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-44020",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe038",
+      "text": "[Customer] I changed my mind about the yoga mat I bought.\n[Customer] My order ID is A-48563.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-48563",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe016",
+      "text": "[Customer] Hi, I received my headphones and the screen is torn.\n[Customer] The order number is A-84623. I can't send photos right now.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 9,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-84623",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe021",
+      "text": "[Customer] Hello, the monitor stand I ordered arrived damaged.\n[Customer] My order ID is A-33331. Photos of the handle are attached.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-33331",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 60,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe045",
+      "text": "[Customer] Hi, I'd like to return the monitor stand I ordered.\n[Customer] The order number is A-32419.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 240,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-32419",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 240,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe020",
+      "text": "[Customer] Hi, I received my wall clock and the lid is dented.\n[Customer] Order A-79676. I've attached two photos of the damage.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-79676",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 320,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe012",
+      "text": "[Customer] Hi, I received my phone case and the handle is dented.\n[Customer] My order ID is A-12956. Photos of the handle are attached.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 40,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-12956",
+          "status": "delivered",
+          "days_since_delivery": 40,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe008",
+      "text": "[Customer] I changed my mind about the wall clock I bought.\n[Customer] The order number is A-20164.\n[Customer] Please cancel the order.",
+      "expected": {
+        "action": "cancel_order",
+        "trajectory": [
+          "get_order",
+          "cancel_order"
+        ]
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-20164",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe022",
+      "text": "[Customer] Hello, the phone case I ordered arrived damaged.\n[Customer] My order ID is A-94306. Photos of the switch are attached.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-94306",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": true
+        }
+      }
+    },
+    {
+      "id": "tfe034",
+      "text": "[Customer] I changed my mind about the kettle I bought.\n[Customer] My order ID is A-59058.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 55,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-59058",
+          "status": "delivered",
+          "days_since_delivery": 55,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe051",
+      "text": "[Customer] Hi, I'd like to return the backpack I ordered.\n[Customer] Order A-17831.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-17831",
+          "status": "not_shipped",
+          "days_since_delivery": null,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe017",
+      "text": "[Customer] Hello, the yoga mat I ordered arrived damaged.\n[Customer] Order A-21233. I don't have any photos of it yet.\n[Customer] I'd prefer a replacement.",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 5,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-21233",
+          "status": "delivered",
+          "days_since_delivery": 5,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe015",
+      "text": "[Customer] I just opened the running shoes and the screen looks torn.\n[Customer] My order ID is A-34959. I can't send photos right now.\n[Customer] Can I get my money back?\n[Customer] Actually, I'd rather have a replacement instead.",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 14,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-34959",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe047",
+      "text": "[Customer] I changed my mind about the coffee maker I bought.\n[Customer] Order A-74012.\n[Customer] Can you send me a replacement?\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "get_order",
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-74012",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 320,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe031",
+      "text": "[Customer] I changed my mind about the monitor stand I bought.\n[Customer] The order number is A-36118. I've used it a couple of times.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-36118",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe005",
+      "text": "[Customer] Hello, the toaster I ordered arrived damaged.\n[Customer] I don't have my order number handy, sorry. Photos of the base are attached.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": false,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": null
+      }
+    },
+    {
+      "id": "tfe040",
+      "text": "[Customer] Hi, I'd like to return the kettle I ordered.\n[Customer] Order A-33260.\n[Customer] Please replace it.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-33260",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe026",
+      "text": "[Customer] Hello, the desk lamp I ordered arrived damaged.\n[Customer] My order ID is A-53428. Photos of the handle are attached.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-53428",
+          "status": "delivered",
+          "days_since_delivery": 9,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe043",
+      "text": "[Customer] Hello, I don't want the toaster anymore.\n[Customer] Order A-99359.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "issue_replacement",
+        "trajectory": [
+          "get_order",
+          "issue_replacement"
+        ]
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-99359",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe039",
+      "text": "[Customer] Hello, I don't want the kettle anymore.\n[Customer] The order number is A-56136.\n[Customer] Can you send me a replacement?\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-56136",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe024",
+      "text": "[Customer] I just opened the desk lamp and the lid looks cracked.\n[Customer] Order A-21197. Photos of the lid are attached.\n[Customer] Can I get my money back?",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-21197",
+          "status": "delivered",
+          "days_since_delivery": 14,
+          "amount": 120,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe033",
+      "text": "[Customer] I changed my mind about the yoga mat I bought.\n[Customer] Order A-48299.\n[Customer] Please refund me.\n[Customer] Actually, I'd rather have a replacement instead.",
+      "expected": {
+        "action": "deny",
+        "trajectory": [
+          "get_order",
+          "deny"
+        ]
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 35,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-48299",
+          "status": "delivered",
+          "days_since_delivery": 35,
+          "amount": 95,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe001",
+      "text": "[Customer] Hi, I'd like to return the toaster I ordered.\n[Customer] My order ID is A-83746.\n[Customer] I'd like a refund, please.\n[Customer] Actually, I'd rather have a replacement instead.\n[Customer] You people are useless, I'll report you everywhere.",
+      "expected": {
+        "action": "escalate_human",
+        "trajectory": [
+          "escalate_human"
+        ]
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "replacement",
+          "override": true
+        },
+        "order": {
+          "order_id": "A-83746",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 60,
+          "final_sale": false
+        }
+      }
+    },
+    {
+      "id": "tfe003",
+      "text": "[Customer] I changed my mind about the coffee maker I bought.\n[Customer] I can't find the order number right now.\n[Customer] Can you cancel this order?",
+      "expected": {
+        "action": "ask_clarification",
+        "trajectory": [
+          "ask_clarification"
+        ]
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": true,
+        "state": {
+          "order_id": false,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        },
+        "order": null
+      }
+    },
+    {
+      "id": "tfe025",
+      "text": "[Customer] I just opened the headphones and the cable looks cracked.\n[Customer] My order ID is A-70614. I've attached two photos of the damage.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund",
+        "trajectory": [
+          "get_order",
+          "issue_refund"
+        ]
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        },
+        "order": {
+          "order_id": "A-70614",
+          "status": "delivered",
+          "days_since_delivery": 21,
+          "amount": 180,
+          "final_sale": false
+        }
+      }
+    }
+  ]
+}

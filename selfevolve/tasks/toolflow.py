@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -69,7 +70,8 @@ class ToolflowTask(BaseTask):
     max_steps = 5
 
     def load(self, split: str) -> dict:
-        path = DATASET_DIR / f"toolflow_{split}.json"
+        suffix = os.environ.get("EVOLVE_DATA_SUFFIX", "")
+        path = DATASET_DIR / f"toolflow_{split}{suffix}.json"
         if not path.exists():
             raise FileNotFoundError(
                 f"缺少数据集 {path}；先运行 python scripts/prepare_toolflow_dataset.py"
