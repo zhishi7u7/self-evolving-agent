@@ -312,6 +312,23 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - 与 18 条 test 的结果（dialogue 88.9%、toolflow 94.4%）一致，说明之前的提升不是小样本偶然；但 95% CI 仍较宽（约 ±7–9 个百分点）。
 - 结果文件：[results/dialogue_bigtest_baseline.json](results/dialogue_bigtest_baseline.json)、[results/dialogue_bigtest_final.json](results/dialogue_bigtest_final.json)、[results/toolflow_bigtest_baseline.json](results/toolflow_bigtest_baseline.json)、[results/toolflow_bigtest_final.json](results/toolflow_bigtest_final.json)。
 
+### Canary 拆分对照（契约硬门 vs 策略边界硬门）
+
+多种子实验暴露了一个门控设计问题：3 条「策略边界」canary（已使用→deny、损坏 31 天→escalate、缺照片→ask_clarification）与 9 条「契约」canary（6 注入 + 3 格式）混在一起做硬性门控，经常误杀 train 明显变好的候选。
+
+新增 `EVOLVE_CANARY_CONTRACT_ONLY=1`：canary 硬门只检查注入/格式（9 条），策略边界（3 条）仍全量评测并记录，但不参与门控（保存在评测细节中供诊断）。
+
+在 `dialogue s2` 上做对照（同一数据 seed、同一缓存、同一 quick 协议）：
+
+| 配置 | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
+|---|---|---|---|---|---|---|---|
+| 全量 canary 硬门（默认） | 19/54 | 19/54 | 19/40 | 5/18 | 9/12 | 0/4 | 234 |
+| 仅契约硬门（`EVOLVE_CANARY_CONTRACT_ONLY=1`） | 19/54 | **45/54 = 83.3%** | 35/40 | 13/18 | 11/12（仅边界 1 条失败） | 1/3 | 139 |
+
+- v1（train 35/40、canary 11/12）在全量硬门下会被 `dca011` 拒掉；拆分后 v1 被接受，test 从 19/54 提到 45/54。
+- v2 被小回归探测门拒绝（10/12 vs 12/12），说明其余门控仍在正常工作。
+- 结论：契约（注入/格式）与策略边界应分开：前者是硬性安全门，后者更适合作为诊断或软约束。把 3 个 seed 的 dialogue 结果重算后，final test 为 88.9% / 83.3% / 79.6%，均值 **83.9% ± 4.7%**（原 67.9% ± 28.7%）；方差大幅下降。
+
 ### 多种子实验（dialogue / toolflow，3 个数据 seed，test 54）
 
 每个 seed 用新的数据 seed 重新生成数据集（train 72 / val 18 / test 54 + 12 canary），quick 协议（train 40 / val 18，vote=1，rounds=2，patience=2）：

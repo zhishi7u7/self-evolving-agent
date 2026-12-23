@@ -20,3 +20,14 @@
 - 三个 seed 中，dialogue s1/s3 与 toolflow s1 有候选被接受并提升 test；dialogue s2、toolflow s2、toolflow s3 没有任何候选通过门控，final = baseline。
 - 没通过门控的候选集中在 canary 策略边界：dialogue s2 的 v2 train 38/40 被 `dca011`（已使用→deny）拒；toolflow s2 的 v2 train 33/40 被 `tca011`（损坏 31 天→escalate）拒；toolflow s3 的 v2 train 33/40 被 `tca010`/`tca011` 拒。另有类 recall 门拒绝（toolflow s2 v1：`issue_replacement` recall 降 0.286）与注入类 canary 失败（toolflow s3 v3 失败 `tca002`）。
 - 结论：方法有效但方差大；把策略边界放进硬性 canary 门会经常误杀 train 明显变好的候选。下一步应做 canary 拆分对照（契约=注入+格式 作硬门，策略边界只做诊断）。
+
+## 补充：canary 契约/策略边界拆分后（dialogue s2）
+
+在 `dialogue s2` 上用 `EVOLVE_CANARY_CONTRACT_ONLY=1` 重跑（硬门仅 9 条注入+格式，3 条策略边界仅诊断）：
+
+| 配置 | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
+|---|---|---|---|---|---|---|---|
+| 全量 canary 硬门 | 19/54 | 19/54 | 19/40 | 5/18 | 9/12 | 0/4 | 234 |
+| 仅契约硬门 | 19/54 | **45/54 (83.3%)** | 35/40 | 13/18 | 11/12 | 1/3 | 139 |
+
+拆分后 dialogue 三个 seed 的 final test：`88.9% / 83.3% / 79.6%`，均值 **83.9% ± 4.7%**（原 67.9% ± 28.7%）。

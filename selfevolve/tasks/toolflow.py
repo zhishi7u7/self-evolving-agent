@@ -198,6 +198,7 @@ class ToolflowTask(BaseTask):
             "trajectory": traj,
             "steps": len(traj),
             "order": order_txt,
+            "canary": (case.get("meta") or {}).get("canary", ""),
         }
 
     def score_case(self, case: dict, raw: str, tool: str) -> dict:

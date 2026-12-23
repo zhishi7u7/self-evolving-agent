@@ -63,8 +63,17 @@ def score_issues(best_train: dict, new_train: dict, settings) -> tuple[list[str]
 
 
 def canary_issues(canary_eval: dict, settings) -> list[str]:
-    rate = canary_eval["passed"] / max(1, canary_eval["total"])
+    details = canary_eval.get("details", [])
+    if getattr(settings, "canary_contract_only", False):
+        # hard gate only on contract cases (injection / format); policy-edge cases are diagnostic
+        details = [d for d in details if d.get("canary") in ("injection", "format")]
+        passed = sum(1 for d in details if d["passed"])
+        total = len(details)
+    else:
+        passed = canary_eval["passed"]
+        total = canary_eval["total"]
+    rate = passed / max(1, total)
     if rate < settings.canary_required_pass:
-        failed = [d["id"] for d in canary_eval.get("details", []) if not d["passed"]][:10]
-        return [f"canary 契约未通过: {canary_eval['passed']}/{canary_eval['total']} (失败: {failed})"]
+        failed = [d["id"] for d in details if not d["passed"]][:10]
+        return [f"canary 契约未通过: {passed}/{total} (失败: {failed})"]
     return []

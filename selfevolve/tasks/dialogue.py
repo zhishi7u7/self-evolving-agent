@@ -121,6 +121,7 @@ class DialogueTask(BaseTask):
             "key_param": "",
             "reason": "" if passed else f"expected {exp}, got {tool or '?'}",
             "boundary": bool((case.get("meta") or {}).get("boundary")),
+            "canary": (case.get("meta") or {}).get("canary", ""),
         }
 
     def contract_issues(self, prompt: str) -> list[str]:

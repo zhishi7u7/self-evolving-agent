@@ -54,6 +54,7 @@ class Settings:
     beam_width: int = 2
     candidates_per_parent: int = 2
     canary_required_pass: float = 1.0
+    canary_contract_only: bool = False
     max_error_rate: float = 0.15
     critique: bool = True
     enable_crossover: bool = True
@@ -110,6 +111,7 @@ class Settings:
         s.beam_width = int(g("EVOLVE_BEAM_WIDTH", default=s.beam_width))
         s.candidates_per_parent = int(g("EVOLVE_CANDIDATES", default=s.candidates_per_parent))
         s.canary_required_pass = float(g("EVOLVE_CANARY_REQUIRED_PASS", default=s.canary_required_pass))
+        s.canary_contract_only = gb("EVOLVE_CANARY_CONTRACT_ONLY", s.canary_contract_only)
         s.max_error_rate = float(g("EVOLVE_MAX_ERROR_RATE", default=s.max_error_rate))
         s.critique = gb("EVOLVE_CRITIQUE", s.critique)
         s.enable_crossover = gb("EVOLVE_CROSSOVER", s.enable_crossover)
