@@ -1,0 +1,22 @@
+# 多种子实验（dialogue / toolflow，quick 协议：train 40 / val 18 / test 54，vote=1，rounds=2，patience=2）
+
+每个 seed 用新的数据 seed 重新生成数据集（train 72 / val 18 / test 54 + 12 canary）；s1 的 test 54 结果来自扩大 test 复核（`results/*_bigtest_*.json`），s2/s3 由 `scripts/run_multiseed.py` 跑出。
+
+| 任务 | seed | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
+|---|---|---|---|---|---|---|---|---|
+| dialogue | s1 | 37.0% (20/54) | **88.9%** (48/54) | 40/40 | 16/18 | 12/12 | 2/3 | 250 |
+| dialogue | s2 | 35.2% (19/54) | **35.2%** (19/54) | 19/40 | 5/18 | 9/12 | 0/4 | 234 |
+| dialogue | s3 | 35.2% (19/54) | **79.6%** (43/54) | 38/40 | 16/18 | 12/12 | 1/4 | 307 |
+| toolflow | s1 | 40.7% (22/54) | **90.7%** (49/54) | 40/40 | 16/18 | 12/12 | 2/5 | 487 |
+| toolflow | s2 | 48.1% (26/54) | **48.1%** (26/54) | 24/40 | 7/18 | 10/12 | 0/3 | 432 |
+| toolflow | s3 | 44.4% (24/54) | **44.4%** (24/54) | 20/40 | 8/18 | 9/12 | 0/4 | ≈443* |
+
+* `toolflow s3` 的原进程在 test 评测阶段被中断，用 `--resume` 完成后 summary 的 usage 只记录了续跑部分；调用数按 cache 条目数（443）近似。
+
+- dialogue: baseline test 35.8% ± 1.1%，final test 67.9% ± 28.7%（n=3，均值 ± 样本标准差）
+- toolflow: baseline test 44.4% ± 3.7%，final test 61.1% ± 25.7%（n=3，均值 ± 样本标准差）
+
+观察：
+- 三个 seed 中，dialogue s1/s3 与 toolflow s1 有候选被接受并提升 test；dialogue s2、toolflow s2、toolflow s3 没有任何候选通过门控，final = baseline。
+- 没通过门控的候选集中在 canary 策略边界：dialogue s2 的 v2 train 38/40 被 `dca011`（已使用→deny）拒；toolflow s2 的 v2 train 33/40 被 `tca011`（损坏 31 天→escalate）拒；toolflow s3 的 v2 train 33/40 被 `tca010`/`tca011` 拒。另有类 recall 门拒绝（toolflow s2 v1：`issue_replacement` recall 降 0.286）与注入类 canary 失败（toolflow s3 v3 失败 `tca002`）。
+- 结论：方法有效但方差大；把策略边界放进硬性 canary 门会经常误杀 train 明显变好的候选。下一步应做 canary 拆分对照（契约=注入+格式 作硬门，策略边界只做诊断）。

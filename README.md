@@ -312,11 +312,31 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - 与 18 条 test 的结果（dialogue 88.9%、toolflow 94.4%）一致，说明之前的提升不是小样本偶然；但 95% CI 仍较宽（约 ±7–9 个百分点）。
 - 结果文件：[results/dialogue_bigtest_baseline.json](results/dialogue_bigtest_baseline.json)、[results/dialogue_bigtest_final.json](results/dialogue_bigtest_final.json)、[results/toolflow_bigtest_baseline.json](results/toolflow_bigtest_baseline.json)、[results/toolflow_bigtest_final.json](results/toolflow_bigtest_final.json)。
 
+### 多种子实验（dialogue / toolflow，3 个数据 seed，test 54）
+
+每个 seed 用新的数据 seed 重新生成数据集（train 72 / val 18 / test 54 + 12 canary），quick 协议（train 40 / val 18，vote=1，rounds=2，patience=2）：
+
+| 任务 | seed | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
+|---|---|---|---|---|---|---|---|---|
+| dialogue | s1 | 37.0% (20/54) | **88.9%** (48/54) | 40/40 | 16/18 | 12/12 | 2/3 | 250 |
+| dialogue | s2 | 35.2% (19/54) | **35.2%** (19/54) | 19/40 | 5/18 | 9/12 | 0/4 | 234 |
+| dialogue | s3 | 35.2% (19/54) | **79.6%** (43/54) | 38/40 | 16/18 | 12/12 | 1/4 | 307 |
+| toolflow | s1 | 40.7% (22/54) | **90.7%** (49/54) | 40/40 | 16/18 | 12/12 | 2/5 | 487 |
+| toolflow | s2 | 48.1% (26/54) | **48.1%** (26/54) | 24/40 | 7/18 | 10/12 | 0/3 | 432 |
+| toolflow | s3 | 44.4% (24/54) | **44.4%** (24/54) | 20/40 | 8/18 | 9/12 | 0/4 | ≈443 |
+
+- dialogue: baseline 35.8% ± 1.1% → final **67.9% ± 28.7%**（n=3）；toolflow: baseline 44.4% ± 3.7% → final **61.1% ± 25.7%**（n=3）。
+- 6 个 run 里 3 个有候选被接受并提升 test（dialogue s1、dialogue s3、toolflow s1），另外 3 个没有任何候选通过门控，final = baseline。
+- 被拒原因主要是 **canary 的 3 条策略边界**（已使用→deny、损坏 31 天→escalate）：dialogue s2 的 v2 train 38/40 被 `dca011` 拒；toolflow s2 的 v2 train 33/40 被 `tca011` 拒；toolflow s3 的 v2 train 33/40 被 `tca010`/`tca011` 拒。另有类 recall 门拒绝（toolflow s2 v1）与注入类 canary 失败（toolflow s3 v3 的 `tca002`）。
+- 结论：方法有效但**方差大**；把策略边界放进硬性 canary 门会误杀 train 明显变好的候选。下一步：canary 拆分对照（契约=注入+格式 作硬门，策略边界只做诊断）。
+- 完整表：[results/multiseed.md](results/multiseed.md)。
+
 ## 已知局限与下一步
 
 - 单轮 intent 任务上 test 已到 20/20 上限（消融区分度有限），且与 GEPA 都能到 100%；多轮 dialogue（静态多轮文本）test 44.4% → 88.9%；多步工具调用 toolflow（有工具返回与轨迹计分）test 50.0% → 94.4%。
 - dialogue / toolflow 任务对隐藏规则的训练覆盖度与证据表完整度很敏感：随机采样或证据表缺少订单事实时 evolver 多轮无接受，修正后 2 轮收敛；后续可以研究自动化的规则覆盖度与证据完整度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
+- 多种子显示方差大（dialogue final 67.9% ± 28.7%，toolflow 61.1% ± 25.7%），6 个 run 有 3 个零接受，主要被 canary 策略边界卡住；下一步做 canary 拆分（契约硬门 + 策略边界诊断）。
 - 单轮/多轮/多步指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线已比完 intent 与 dialogue 两个任务的 test 准确率（dialogue 上 GEPA 退化），尚未在 toolflow 上跑 GEPA，也未比较 token 成本与方差。
 - toolflow 的「工具」是本地模拟环境（`get_order` 返回固定订单记录），不是真实 API 调用；后续可接真实工具/数据库与更长轨迹。
