@@ -149,18 +149,21 @@ python scripts/prepare_dialogue_dataset.py
 python -m selfevolve.evolver --task dialogue --quick --rounds 5 --workers 4
 ```
 
-## 基线对比：DSPy GEPA（intent 任务）
+## 基线对比：DSPy GEPA（intent + dialogue）
 
-用 DSPy 的 GEPA 优化器做对照（`scripts/gepa_baseline.py`，`pip install -r requirements-gepa.txt`）：同一模型、同一 train/val/test 划分、同一准确率指标、同一初始 instruction，只优化 instruction。
+用 DSPy 的 GEPA 优化器做对照（`scripts/gepa_baseline.py`，`pip install -r requirements-gepa.txt`）：同一模型、同一 train/val/test 划分、同一准确率指标、同一初始 instruction，只优化 instruction；GEPA 预算 `max_metric_calls=250`、threads=2。
 
-| 方法 | baseline test | final test | 实际 LM 调用 | 用时 |
-|---|---|---|---|---|
-| DSPy GEPA（max 250 metric calls, threads=2） | 95.0% | **100.0%** | 387（含 54 次 429 重试） | ~68 分钟 |
-| 自进化 agent（`--quick`，多种子/消融各组） | 85–95% | **100.0%** | 103–304 | 13–58 分钟 |
+| 任务 | 方法 | baseline test | final test | 实际 LM 调用 | 用时 |
+|---|---|---|---|---|---|
+| intent | DSPy GEPA | 95.0% | **100.0%** | 387（含 54 次 429 重试） | ~68 分钟 |
+| intent | 自进化 agent（`--quick`，多种子/消融各组） | 85–95% | **100.0%** | 103–304 | 13–58 分钟 |
+| dialogue | DSPy GEPA | 50.0% | **33.3%**（独立复核 38.9%） | 352 | ~88 分钟 |
+| dialogue | 自进化 agent（`--quick`，`runs/dialogue_quick3`） | 44.4% | **88.9%** | 250 | ~32 分钟 |
 
-- 在这个任务上两者都能把 test 拉到 100%；GEPA 的最终 instruction 约 2049 字符，自进化 agent 的最终 prompt 约 1000–1450 字符。
-- 差别在于：自进化 agent 带门控（分数门控、类 recall 底线、canary 契约）与多目标 Pareto 选择，GEPA 没有 canary/契约概念；GEPA 每次候选评估都在 valset 上，调用量随预算线性增长。
-- 结果文件：[results/gepa_intent.json](results/gepa_intent.json)、[results/gepa_intent_instruction.txt](results/gepa_intent_instruction.txt)。
+- **intent**：两者都能把 test 拉到 100%；GEPA 最终 instruction 2049 字符，自进化 agent 最终 prompt 1000–1450 字符。自进化 agent 多了分数门控、类 recall 底线、canary 契约与多目标 Pareto 选择，GEPA 没有契约检查。
+- **dialogue**：GEPA 在 val 上把最好分数从 0.333 提到 0.611，但最终选中的 instruction（1767 字符）把动作列表缩成了 4 个（`issue_refund / issue_replacement / escalate_human / deny`，丢掉了 `ask_clarification` 和 `cancel_order`），test 反而从 50% 掉到 33.3%；用本仓库评测器复核为 7/18（38.9%）。自进化 agent 的门控 + canary 保证了标签集合完整与契约不退化，2 轮把 test 提到 88.9%。
+- 说明：dialogue 上 dspy 的适配器对长对话偶发空响应，已加 JSON adapter + 重试（`results/gepa_dialogue.json` 记录 352 次调用、0 次异常）；GEPA 的 final test 数字做了独立复核。
+- 结果文件：[results/gepa_intent.json](results/gepa_intent.json)、[results/gepa_intent_instruction.txt](results/gepa_intent_instruction.txt)、[results/gepa_dialogue.json](results/gepa_dialogue.json)、[results/gepa_dialogue_instruction.txt](results/gepa_dialogue_instruction.txt)。
 
 ## 换任务
 
@@ -266,4 +269,4 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - dialogue 任务对隐藏规则的训练覆盖度很敏感：随机采样版本 evolver 3 轮无接受，规则场景均衡版本 2 轮收敛；后续可以研究自动化的规则覆盖度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
-- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线目前只在 intent 上跑完（dialogue 正在后台运行），尚未比较 token 成本与方差。
+- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线已比完 intent 与 dialogue 两个任务的 test 准确率（dialogue 上 GEPA 退化），尚未比较 token 成本与方差。
