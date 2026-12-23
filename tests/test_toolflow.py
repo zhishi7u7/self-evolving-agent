@@ -134,6 +134,9 @@ def test_episode_success_and_tool_result_injection():
     # the second model call must have seen the TOOL RESULT with the order record
     second_user = backend.seen[1][-1]["content"]
     assert "TOOL RESULT" in second_user and oid in second_user and "days_since_delivery" in second_user
+    # the mutator evidence must expose the order facts (they are not in the conversation)
+    desc = task.describe_case(d)
+    assert "status=delivered" in desc and "final_sale=" in desc and "days=" in desc
 
 
 def test_episode_missing_lookup_fails():

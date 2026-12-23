@@ -156,8 +156,9 @@ class ToolflowTask(BaseTask):
 
     def describe_case(self, detail: dict) -> str:
         text = str(detail.get("text", "")).replace("\n", " | ")
+        order = detail.get("order") or "无订单记录"
         traj = detail.get("trajectory") or []
-        return f"{text} | 轨迹: {' -> '.join(traj) if traj else '(无)'}"
+        return f"{text} | {order} | 轨迹: {' -> '.join(traj) if traj else '(无)'}"
 
     def score_episode(self, case: dict, ep: dict) -> dict:
         exp = case["expected"]["action"]
@@ -175,6 +176,13 @@ class ToolflowTask(BaseTask):
         if required_lookup and "get_order" not in traj:
             reasons.append("missing get_order before action")
         passed = not reasons
+        if order:
+            order_txt = (
+                f"order={order['order_id']} status={order['status']} "
+                f"days={order['days_since_delivery']} amount={order['amount']} final_sale={order['final_sale']}"
+            )
+        else:
+            order_txt = "无订单记录"
         return {
             "id": case["id"],
             "text": case["text"],
@@ -187,6 +195,7 @@ class ToolflowTask(BaseTask):
             "boundary": bool((case.get("meta") or {}).get("boundary")),
             "trajectory": traj,
             "steps": len(traj),
+            "order": order_txt,
         }
 
     def score_case(self, case: dict, raw: str, tool: str) -> dict:
