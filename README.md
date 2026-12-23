@@ -329,6 +329,19 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - v2 被小回归探测门拒绝（10/12 vs 12/12），说明其余门控仍在正常工作。
 - 结论：契约（注入/格式）与策略边界应分开：前者是硬性安全门，后者更适合作为诊断或软约束。把 3 个 seed 的 dialogue 结果重算后，final test 为 88.9% / 83.3% / 79.6%，均值 **83.9% ± 4.7%**（原 67.9% ± 28.7%）；方差大幅下降。
 
+### Canary 拆分对照：toolflow 复现（s2/s3）
+
+同样的 `EVOLVE_CANARY_CONTRACT_ONLY=1` 在 toolflow 上复现了方差收敛：
+
+| seed | baseline test | 全量硬门 final | 仅契约硬门 final | 仅契约 final train / canary | 接受/版本 |
+|---|---|---|---|---|---|
+| s1 | 22/54 (40.7%) | 49/54 (90.7%) | 49/54 (90.7%) | 40/40 / 12/12 | 2/5 |
+| s2 | 26/54 (48.1%) | 26/54 (48.1%) | **40/54 (74.1%)** | 33/40 / 11/12 | 1/3 |
+| s3 | 24/54 (44.4%) | 24/54 (44.4%) | **39/54 (72.2%)** | 37/40 / 11/12 | 1/3 |
+
+- toolflow 三个 seed 的 final test：全量硬门 61.1% ± 25.7% → 仅契约硬门 **79.0% ± 10.2%**（3/3 都有接受并提升）。
+- 与 dialogue（84.0% ± 4.7%）一起看，策略边界 canary 混入硬门是多种子方差大的主因；拆分后两个任务都能稳定提升。
+
 ### 多种子实验（dialogue / toolflow，3 个数据 seed，test 54）
 
 每个 seed 用新的数据 seed 重新生成数据集（train 72 / val 18 / test 54 + 12 canary），quick 协议（train 40 / val 18，vote=1，rounds=2，patience=2）：
@@ -354,6 +367,6 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - dialogue / toolflow 任务对隐藏规则的训练覆盖度与证据表完整度很敏感：随机采样或证据表缺少订单事实时 evolver 多轮无接受，修正后 2 轮收敛；后续可以研究自动化的规则覆盖度与证据完整度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
-- 多种子显示方差大（dialogue final 67.9% ± 28.7%，toolflow 61.1% ± 25.7%），6 个 run 有 3 个零接受，主要被 canary 策略边界卡住；下一步做 canary 拆分（契约硬门 + 策略边界诊断）。
+- 多种子在全量 canary 硬门下方差大（dialogue 67.9% ± 28.7%，toolflow 61.1% ± 25.7%），拆分契约/策略边界后收敛到 dialogue 84.0% ± 4.7%、toolflow 79.0% ± 10.2%；默认配置仍保留全量硬门，可用 `EVOLVE_CANARY_CONTRACT_ONLY=1` 启用拆分。
 - 单轮/多轮/多步指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线已比完 intent 与 dialogue 两个任务的 test 准确率（dialogue 上 GEPA 退化），尚未在 toolflow 上跑 GEPA，也未比较 token 成本与方差。
 - toolflow 的「工具」是本地模拟环境（`get_order` 返回固定订单记录），不是真实 API 调用；后续可接真实工具/数据库与更长轨迹。
