@@ -281,10 +281,28 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 ![多轮任务学习曲线](results/dialogue_quick3/learning_curve.png)
 
+### 多步工具调用运行（`runs/toolflow_quick3`，toolflow 任务，`--quick --vote 1`）
+
+| split | 条数 | baseline acc | final acc | baseline macro-F1 | final macro-F1 |
+|---|---|---|---|---|---|
+| train | 40 | 57.5% | **100.0%** | 0.524 | 1.000 |
+| val | 18 | 44.4% | **88.9%** | 0.440 | 0.915 |
+| test | 18 | 50.0% | **94.4%** | 0.495 | 0.963 |
+| canary | 12 | 75.0% | **100.0%** | 0.462 | 1.000 |
+
+- 4 轮：v1 被 canary 拒（11/12，`tca002`）→ v2 接受（train 36/40、val 16/18、canary 12/12，1605 字符）→ v3 被类 recall 门拒（`ask_clarification` recall 0.625，下降 0.375）→ v4 接受（train 40/40、val 16/18、canary 12/12，2044 字符）；train 与 canary 全过后停止。
+- 轨迹：final 在 test 上平均 1.89 步/样例；有订单号的样例都是 `get_order → 最终动作`，缺订单号是 `ask_clarification`，辱骂样例是 `escalate_human`。
+- 用量：实际调用 487 次（含 24 次失败重试）+ 缓存命中 355 次，约 84.2 万 tokens，用时约 58 分钟。
+- 经验：第一次跑时变异器证据表只有对话与轨迹、看不到 `get_order` 返回的订单事实，3 轮 0 接受（train 最高 35/40，卡在 canary 11/12）；把订单事实加入 `describe_case` 证据表后，第 2 轮即接受，最终 test 94.4%。
+- 报告：[results/toolflow_quick3/report.md](results/toolflow_quick3/report.md)，最终 prompt：[results/toolflow_quick3/v004.txt](results/toolflow_quick3/v004.txt)。
+
+![多步工具调用任务学习曲线](results/toolflow_quick3/learning_curve.png)
+
 ## 已知局限与下一步
 
-- 单轮 intent 任务上 test 已到 20/20 上限（消融区分度有限），且与 GEPA 都能到 100%；多轮 dialogue 任务更有区分度（test 44.4% → 88.9%），但当前是「静态多轮文本」而非真实多步工具调用（没有工具返回、没有 agent 自己的动作轨迹）。
-- dialogue 任务对隐藏规则的训练覆盖度很敏感：随机采样版本 evolver 3 轮无接受，规则场景均衡版本 2 轮收敛；后续可以研究自动化的规则覆盖度检查。
+- 单轮 intent 任务上 test 已到 20/20 上限（消融区分度有限），且与 GEPA 都能到 100%；多轮 dialogue（静态多轮文本）test 44.4% → 88.9%；多步工具调用 toolflow（有工具返回与轨迹计分）test 50.0% → 94.4%。
+- dialogue / toolflow 任务对隐藏规则的训练覆盖度与证据表完整度很敏感：随机采样或证据表缺少订单事实时 evolver 多轮无接受，修正后 2 轮收敛；后续可以研究自动化的规则覆盖度与证据完整度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
-- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线已比完 intent 与 dialogue 两个任务的 test 准确率（dialogue 上 GEPA 退化），尚未比较 token 成本与方差。
+- 单轮/多轮/多步指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线已比完 intent 与 dialogue 两个任务的 test 准确率（dialogue 上 GEPA 退化），尚未在 toolflow 上跑 GEPA，也未比较 token 成本与方差。
+- toolflow 的「工具」是本地模拟环境（`get_order` 返回固定订单记录），不是真实 API 调用；后续可接真实工具/数据库与更长轨迹。
