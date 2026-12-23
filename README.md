@@ -194,7 +194,7 @@ python -m pytest -q
 python scripts/demo_gate.py   # 离线看门控怎么拒人
 ```
 
-覆盖：JSON 提取、指标与 McNemar、自适应投票（一致/分歧/平票/失败）、门控（长度/契约/去重/增益/回归/类 recall/canary）、store 持久化、数据集确定性与边界、mock 后端端到端。
+覆盖：JSON 提取、指标与 McNemar、自适应投票（一致/分歧/平票/失败）、门控（长度/契约/去重/增益/回归/类 recall/canary）、store 持久化、数据集确定性与边界、mock 后端端到端，以及 toolflow 的多步 episode 循环、轨迹计分与证据表。
 
 ## 结果
 
