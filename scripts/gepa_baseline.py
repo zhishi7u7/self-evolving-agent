@@ -91,7 +91,11 @@ def main() -> None:
 
     lm = make_lm(0.0)
     reflection_lm = make_lm(1.0)
-    dspy.configure(lm=lm)
+    if args.task == "dialogue":
+        # transcripts + "JSON only" prompt: the JSON adapter matches the task format
+        dspy.configure(lm=lm, adapter=dspy.JSONAdapter())
+    else:
+        dspy.configure(lm=lm)
 
     initial = task.initial_prompt()
 
@@ -107,7 +111,14 @@ def main() -> None:
             self.classify = dspy.Predict(sig)
 
         def forward(self, **kwargs):
-            return self.classify(**kwargs)
+            last = None
+            for attempt in range(3):
+                try:
+                    return self.classify(**kwargs)
+                except Exception as e:  # intermittent empty/tool-call responses
+                    last = e
+                    time.sleep(1.0)
+            return dspy.Prediction(**{out_field: ""})
 
     def to_examples(split: dict) -> list:
         out = []
