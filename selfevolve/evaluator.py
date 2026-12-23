@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -82,12 +83,122 @@ def _decide(task, backend: Backend, messages: list[dict], votes: int) -> dict:
     }
 
 
+def _episode(task, backend: Backend, prompt: str, tools_desc: str, case: dict, max_steps: int) -> dict:
+    """Run one multi-step tool-calling episode for a case.
+
+    The task supplies build_messages / parse_call / step / is_final.  The loop appends the
+    assistant's tool call and a TOOL RESULT user message, until a final action tool is called
+    or max_steps is reached.
+    """
+    messages = task.build_messages(prompt, tools_desc, case["text"])
+    ctx: dict = {}
+    trajectory: list[str] = []
+    steps: list[dict] = []
+    calls = 0
+    raw = ""
+    final = ""
+    error = ""
+    bad = False
+    for _ in range(max_steps):
+        call = None
+        for _attempt in range(3):
+            try:
+                raw = backend.chat(messages, temperature=0.0, max_tokens=2000, reasoning_effort="none")
+                calls += 1
+            except LLMError as e:
+                error = str(e)
+                calls += 1
+                continue
+            call = task.parse_call(raw)
+            if call:
+                error = ""
+                break
+            error = "unparseable"
+        if not call:
+            break
+        name = call["tool"]
+        result = task.step(case, call, ctx)
+        trajectory.append(name)
+        steps.append({"tool": name, "args": call.get("args") or {}, "result": result})
+        if not result.get("ok", True):
+            bad = True
+        if task.is_final(name):
+            final = name
+            break
+        messages.append({"role": "assistant", "content": raw})
+        messages.append({"role": "user", "content": "TOOL RESULT: " + json.dumps(result, ensure_ascii=False)})
+    else:
+        error = error or "max steps exceeded"
+    if not final and not error:
+        error = "no final action"
+    return {
+        "ok": bool(final) and not error,
+        "tool": final,
+        "raw": raw,
+        "calls": calls,
+        "trajectory": trajectory,
+        "steps": steps,
+        "bad": bad,
+        "error": error,
+    }
+
+
+def _decide_episode(task, backend: Backend, prompt: str, tools_desc: str, case: dict, votes: int) -> dict:
+    """Adaptive majority vote over episodes, keyed on the final action tool."""
+    votes = max(1, votes)
+    max_steps = int(getattr(task, "max_steps", 5))
+    results: list[dict] = []
+
+    def add() -> None:
+        results.append(_episode(task, backend, prompt, tools_desc, case, max_steps))
+
+    if votes == 1:
+        add()
+    else:
+        add()
+        add()
+        ok = [r for r in results if r["ok"]]
+        agreed = len(ok) == 2 and ok[0]["tool"] == ok[1]["tool"]
+        if not agreed:
+            add()
+    ok = [r for r in results if r["ok"]]
+    if not ok:
+        last = results[-1]
+        return {
+            **last,
+            "ok": False,
+            "tool": "",
+            "calls": sum(r["calls"] for r in results),
+            "uncertain": False,
+        }
+    counts = Counter(r["tool"] for r in ok)
+    best = max(counts.values())
+    tied = [t for t, c in counts.items() if c == best]
+    winner = tied[0]
+    rep = next(r for r in ok if r["tool"] == winner)
+    return {
+        **rep,
+        "calls": sum(r["calls"] for r in results),
+        "uncertain": len(tied) > 1,
+    }
+
+
 def evaluate(task, backend: Backend, prompt: str, data: dict, settings, vote: int | None = None,
              split: str = "") -> dict:
     votes = settings.vote if vote is None else vote
     tools_desc = task.tools_description(data)
+    multi_step = bool(getattr(task, "multi_step", False))
 
     def run(case: dict) -> dict:
+        if multi_step:
+            dec = _decide_episode(task, backend, prompt, tools_desc, case, votes)
+            d = task.score_episode(case, dec)
+            d["error"] = not dec["ok"]
+            d["uncertain"] = dec["uncertain"]
+            d["calls"] = dec["calls"]
+            d["raw"] = (dec["raw"] or "")[:500]
+            d["trajectory"] = dec["trajectory"]
+            return d
         messages = task.build_messages(prompt, tools_desc, case["text"])
         dec = _decide(task, backend, messages, votes)
         d = task.score_case(case, dec["raw"], dec["tool"])

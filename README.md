@@ -39,15 +39,17 @@ selfevolve/
     refund.py     退款工单分流任务（隐藏规则、初始 prompt、契约、评分）
     intent.py     公开数据集任务：Bitext 客服意图 4 分类
     dialogue.py   多轮任务：多轮售后工单处理（6 动作，规则有优先级，后轮可改口）
+    toolflow.py   多步工具调用任务：get_order 查订单 → 最终动作，记录轨迹并计分
 scripts/
   generate_dataset.py  生成 train/val/test/canary（固定 seed，可复现）
   prepare_intent_dataset.py   生成 Bitext 4 意图子集（固定 seed）
   prepare_dialogue_dataset.py 生成多轮售后对话数据集（规则场景均衡，固定 seed）
+  prepare_toolflow_dataset.py 生成多步工具调用数据集（规则场景均衡，固定 seed）
   run_ablations.py    串行跑 5 组消融并汇总 results/ablations.md
   gepa_baseline.py    DSPy GEPA 基线（同一任务/划分/指标，优化 instruction）
   demo_gate.py         离线演示门控拒绝/通过（不调用 API）
-tests/                 42 个单测 + mock e2e（含 intent / dialogue 任务）
-dataset/               refund/intent/dialogue 的 {train,val,test,canary}.json；legacy/ 为 v1 原始数据
+tests/                 50 个单测 + mock e2e（含 intent / dialogue / toolflow 任务）
+dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json；legacy/ 为 v1 原始数据
 requirements-gepa.txt  在 requirements.txt 基础上追加 dspy（仅跑 GEPA 基线时需要）
 runs/                  运行产物（gitignored）
 legacy_results/        v1 原始结果（保留对比）
@@ -147,6 +149,22 @@ python -m selfevolve.evolver --task intent --quick
 ```bash
 python scripts/prepare_dialogue_dataset.py
 python -m selfevolve.evolver --task dialogue --quick --rounds 5 --workers 4
+```
+
+## 多步工具调用任务：toolflow（dialogue 的升级版）
+
+`dialogue` 的多轮仍是「静态多轮文本」；`toolflow` 把同一套售后策略升级成**真正的多步工具调用**：agent 每一步输出一个工具调用，环境返回工具结果，直到调用最终动作工具，完整轨迹被记录并计分。
+
+- **工具**：`get_order(order_id)`（返回 `status` / `days_since_delivery` / `amount` / `final_sale`），最终动作 `issue_refund` / `issue_replacement` / `cancel_order` / `ask_clarification` / `escalate_human` / `deny`。
+- **事实来源拆分**：客户对话只给问题类型、是否提供照片、是否已使用、辱骂、订单号、最后诉求；订单事实（状态/天数/金额/final sale）**只能**通过 `get_order` 拿到——不查订单就做决定会被环境拒绝（`call get_order first to verify the order`）。
+- **轨迹计分**：`passed` 要求最终动作正确 + 没有错误步骤 + 有订单号时确实先调用了 `get_order`；结果里记录 `trajectory`（如 `["get_order", "issue_refund"]`）。证据表会把轨迹展示给变异器（`轨迹: get_order -> issue_refund`）。
+- **框架改动**：`evaluator.py` 新增多步 episode 循环（`_episode` / `_decide_episode`），任务通过 `multi_step = True` + `parse_call / step / is_final / score_episode` 接入；原有单步任务路径不变。
+- **数据**：train 72 / val 18 / test 18 / canary 12，与 dialogue 同样的 18 个规则场景（`scripts/prepare_toolflow_dataset.py`，固定 seed）。
+- 参考解（`solution_prompt`）在 test 上 15/18（83.3%，35 次调用），错误集中在 `other`、final sale 与「未发货 + 换货」边界。
+
+```bash
+python scripts/prepare_toolflow_dataset.py
+python -m selfevolve.evolver --task toolflow --quick --vote 1 --rounds 5 --workers 4
 ```
 
 ## 基线对比：DSPy GEPA（intent + dialogue）
