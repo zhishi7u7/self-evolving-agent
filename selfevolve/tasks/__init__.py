@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from .base import BaseTask
+from .dialogue import DialogueTask
 from .intent import IntentTask
 from .refund import RefundTask
 
 _TASKS: dict[str, type[BaseTask]] = {
     "refund": RefundTask,
     "intent": IntentTask,
+    "dialogue": DialogueTask,
 }
 
 
@@ -16,4 +18,4 @@ def get_task(name: str) -> BaseTask:
     return _TASKS[name]()
 
 
-__all__ = ["BaseTask", "IntentTask", "RefundTask", "get_task"]
+__all__ = ["BaseTask", "DialogueTask", "IntentTask", "RefundTask", "get_task"]

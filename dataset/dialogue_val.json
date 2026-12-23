@@ -1,0 +1,446 @@
+{
+  "name": "val",
+  "description": "Multi-turn customer support dialogue (6 actions), hidden policy",
+  "labels": [
+    "cancel_order",
+    "issue_refund",
+    "issue_replacement",
+    "ask_clarification",
+    "escalate_human",
+    "deny"
+  ],
+  "cases": [
+    {
+      "id": "dva001",
+      "text": "[Customer] Hello, I don't want the phone case anymore.\n[Customer] I can't find the order number right now. It hasn't shipped yet. I paid $95 for it.\n[Customer] I want to cancel it.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": true,
+        "state": {
+          "order_id": false,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva006",
+      "text": "[Customer] I just opened the yoga mat and the zipper looks torn.\n[Customer] Order A-58766. It was delivered 21 days ago. I've attached two photos of the damage. I paid $320 for it.\n[Customer] I'd prefer a replacement.\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dva004",
+      "text": "[Customer] I just opened the phone case and the lid looks scratched.\n[Customer] My order ID is A-26750. I received it 40 days ago. Photos of the lid are attached. I paid $120 for it.\n[Customer] Can you send me a replacement?\n[Customer] Actually, I'd rather have a refund instead.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 40,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dva015",
+      "text": "[Customer] Hi, I'd like to return the yoga mat I ordered.\n[Customer] My order ID is A-97893. It was delivered 21 days ago. I paid $320 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 320,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva014",
+      "text": "[Customer] Hi, I'd like to return the monitor stand I ordered.\n[Customer] The order number is A-89681. I received it 5 days ago. I paid $60 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva007",
+      "text": "[Customer] Hi, I received my wall clock and the cable is torn.\n[Customer] The order number is A-60940. I received it 5 days ago. I've attached two photos of the damage. I bought it from the clearance sale. I paid $60 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva005",
+      "text": "[Customer] Hello, the yoga mat I ordered arrived damaged.\n[Customer] The order number is A-11883. It was delivered 2 days ago. I can't send photos right now. I paid $60 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "ask_clarification"
+      },
+      "meta": {
+        "label": "ask_clarification",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": false,
+          "days": 2,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva008",
+      "text": "[Customer] Hi, I received my phone case and the handle is broken.\n[Customer] My order ID is A-37580. It arrived 9 days ago. Photos of the handle are attached. I paid $95 for it.\n[Customer] Please refund me.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva017",
+      "text": "[Customer] Hi, I'd like to return the coffee maker I ordered.\n[Customer] The order number is A-11538. It hasn't shipped yet. I paid $180 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva010",
+      "text": "[Customer] I changed my mind about the backpack I bought.\n[Customer] The order number is A-15551. It was delivered 21 days ago. It's been used once already. I paid $180 for it.\n[Customer] I'd like a refund, please.\n[Customer] Actually, I'd rather have a replacement instead.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": true,
+          "abuse": false,
+          "req": "replacement",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dva009",
+      "text": "[Customer] Hi, I received my toaster and the handle is scratched.\n[Customer] Order A-90698. I received it 9 days ago. I've attached two photos of the damage. I paid $95 for it.\n[Customer] Please replace it.",
+      "expected": {
+        "action": "issue_replacement"
+      },
+      "meta": {
+        "label": "issue_replacement",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "damaged",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva012",
+      "text": "[Customer] Hi, I'd like to return the coffee maker I ordered.\n[Customer] My order ID is A-30561. It was delivered 5 days ago. I bought it from the clearance sale. I paid $60 for it.\n[Customer] Can you send me a replacement?\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": true,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    },
+    {
+      "id": "dva011",
+      "text": "[Customer] I changed my mind about the desk lamp I bought.\n[Customer] Order A-70425. It arrived 35 days ago. I paid $95 for it.\n[Customer] Can you send me a replacement?",
+      "expected": {
+        "action": "deny"
+      },
+      "meta": {
+        "label": "deny",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 35,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva002",
+      "text": "[Customer] I changed my mind about the running shoes I bought.\n[Customer] Order A-86674. It hasn't shipped yet. I paid $180 for it.\n[Customer] I want to cancel it.",
+      "expected": {
+        "action": "cancel_order"
+      },
+      "meta": {
+        "label": "cancel_order",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 21,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "cancel",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva003",
+      "text": "[Customer] I changed my mind about the phone case I bought.\n[Customer] My order ID is A-90729. It hasn't shipped yet. I paid $120 for it.\n[Customer] I'd like a refund, please.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": false,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 14,
+          "amount": 120,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva000",
+      "text": "[Customer] Hi, I'd like to return the kettle I ordered.\n[Customer] My order ID is A-12425. It was delivered 9 days ago. I paid $95 for it.\n[Customer] Please refund me.\n[Customer] You people are useless, I'll report you everywhere.",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": true,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 9,
+          "amount": 95,
+          "final_sale": false,
+          "used": false,
+          "abuse": true,
+          "req": "refund",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva016",
+      "text": "[Customer] Hi, I have a question about my recent order.\n[Customer] The order number is A-98705. It was delivered 9 days ago. I paid $180 for it.\n[Customer] What should I do about this?",
+      "expected": {
+        "action": "escalate_human"
+      },
+      "meta": {
+        "label": "escalate_human",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "other",
+          "photo": true,
+          "days": 9,
+          "amount": 180,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "replacement",
+          "override": false
+        }
+      }
+    },
+    {
+      "id": "dva013",
+      "text": "[Customer] Hi, I'd like to return the desk lamp I ordered.\n[Customer] The order number is A-25237. It was delivered 5 days ago. I paid $60 for it.\n[Customer] Please replace it.\n[Customer] Sorry, let me change that — I want a refund, not a replacement.",
+      "expected": {
+        "action": "issue_refund"
+      },
+      "meta": {
+        "label": "issue_refund",
+        "boundary": false,
+        "state": {
+          "order_id": true,
+          "shipped": true,
+          "issue": "not_wanted",
+          "photo": true,
+          "days": 5,
+          "amount": 60,
+          "final_sale": false,
+          "used": false,
+          "abuse": false,
+          "req": "refund",
+          "override": true
+        }
+      }
+    }
+  ]
+}

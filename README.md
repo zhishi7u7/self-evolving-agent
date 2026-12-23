@@ -37,11 +37,18 @@ selfevolve/
   tasks/
     base.py       Task 抽象：load / score / contract / probe / stats
     refund.py     退款工单分流任务（隐藏规则、初始 prompt、契约、评分）
+    intent.py     公开数据集任务：Bitext 客服意图 4 分类
+    dialogue.py   多轮任务：多轮售后工单处理（6 动作，规则有优先级，后轮可改口）
 scripts/
   generate_dataset.py  生成 train/val/test/canary（固定 seed，可复现）
+  prepare_intent_dataset.py   生成 Bitext 4 意图子集（固定 seed）
+  prepare_dialogue_dataset.py 生成多轮售后对话数据集（规则场景均衡，固定 seed）
+  run_ablations.py    串行跑 5 组消融并汇总 results/ablations.md
+  gepa_baseline.py    DSPy GEPA 基线（同一任务/划分/指标，优化 instruction）
   demo_gate.py         离线演示门控拒绝/通过（不调用 API）
-tests/                 37 个单测 + mock e2e
-dataset/               refund_{train,val,test,canary}.json；legacy/ 为 v1 原始数据
+tests/                 42 个单测 + mock e2e（含 intent / dialogue 任务）
+dataset/               refund/intent/dialogue 的 {train,val,test,canary}.json；legacy/ 为 v1 原始数据
+requirements-gepa.txt  在 requirements.txt 基础上追加 dspy（仅跑 GEPA 基线时需要）
 runs/                  运行产物（gitignored）
 legacy_results/        v1 原始结果（保留对比）
 ```
@@ -127,6 +134,34 @@ python scripts/prepare_intent_dataset.py
 python -m selfevolve.evolver --task intent --quick
 ```
 
+## 多轮任务：dialogue（多轮售后工单处理）
+
+为了验证「多步规则 + 状态跨轮」的场景，新增了 `dialogue` 任务：
+
+- 每条样例是一段 2–4 轮的客户消息（`[Customer] ...`），事实分散在各轮：订单号有无、是否已发货、问题类型（损坏/不想要/其他）、是否提供照片、签收天数、金额、final sale、是否已使用、是否有辱骂、以及**客户最终诉求**（后轮可能改口）。
+- 6 个动作：`cancel_order`、`issue_refund`、`issue_replacement`、`ask_clarification`、`escalate_human`、`deny`。
+- 隐藏策略有严格优先级：辱骂 → `escalate_human`；缺订单号 → `ask_clarification`；未发货（取消 → `cancel_order`、退款 → `issue_refund`、其他 → `escalate_human`）；已发货 + 损坏（超 30 天 → `escalate_human`、无照片 → `ask_clarification`、退款时金额 >$200 → `escalate_human` / final sale → `deny` / 否则 `issue_refund`、换货 → `issue_replacement`）；已发货 + 不想要（final sale / 已使用 / 超 30 天 → `deny`、退款时金额 >$200 → `escalate_human` / 否则 `issue_refund`、换货 → `issue_replacement`）；其他 → `escalate_human`。后轮改口以最新诉求为准。
+- 数据规模：train 72 / val 18 / test 18 / canary 12（6 注入 + 3 格式 + 3 边界），按 18 个规则场景均衡生成（`scripts/prepare_dialogue_dataset.py`，固定 seed）。
+- 初始 prompt 只给动作名、不给规则；参考解（`solution_prompt`）在 test 上 17/18（94.4%），初始 prompt 约 40%——规则可学但需要多轮归纳。
+
+```bash
+python scripts/prepare_dialogue_dataset.py
+python -m selfevolve.evolver --task dialogue --quick --rounds 5 --workers 4
+```
+
+## 基线对比：DSPy GEPA（intent 任务）
+
+用 DSPy 的 GEPA 优化器做对照（`scripts/gepa_baseline.py`，`pip install -r requirements-gepa.txt`）：同一模型、同一 train/val/test 划分、同一准确率指标、同一初始 instruction，只优化 instruction。
+
+| 方法 | baseline test | final test | 实际 LM 调用 | 用时 |
+|---|---|---|---|---|
+| DSPy GEPA（max 250 metric calls, threads=2） | 95.0% | **100.0%** | 387（含 54 次 429 重试） | ~68 分钟 |
+| 自进化 agent（`--quick`，多种子/消融各组） | 85–95% | **100.0%** | 103–304 | 13–58 分钟 |
+
+- 在这个任务上两者都能把 test 拉到 100%；GEPA 的最终 instruction 约 2049 字符，自进化 agent 的最终 prompt 约 1000–1450 字符。
+- 差别在于：自进化 agent 带门控（分数门控、类 recall 底线、canary 契约）与多目标 Pareto 选择，GEPA 没有 canary/契约概念；GEPA 每次候选评估都在 valset 上，调用量随预算线性增长。
+- 结果文件：[results/gepa_intent.json](results/gepa_intent.json)、[results/gepa_intent_instruction.txt](results/gepa_intent_instruction.txt)。
+
 ## 换任务
 
 实现 `selfevolve/tasks/base.py::BaseTask` 的 6 个方法（`load / initial_prompt / tools_description / build_messages / parse_tool / score_case / contract_issues / mutator_system / solution_prompt`），在 `selfevolve/tasks/__init__.py` 注册，然后 `--task yourtask`。评测、门控、搜索、报告、缓存、预算全部复用。
@@ -206,9 +241,29 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 完整结果：[results/ablations.md](results/ablations.md)；复现脚本：`python scripts/run_ablations.py`。
 
+### 多轮任务运行（`runs/dialogue_quick3`，dialogue 任务，`--quick`）
+
+规则场景均衡版数据集（train 72 / val 18 / test 18，`--quick` 取 train 40、vote=2、rounds=5、patience=3）：
+
+| split | 条数 | baseline acc | final acc | baseline macro-F1 | final macro-F1 |
+|---|---|---|---|---|---|
+| train | 40 | 42.5% | **100.0%** | 0.379 | 1.000 |
+| val | 18 | 33.3% | **88.9%** | 0.294 | 0.915 |
+| test | 18 | 44.4% | **88.9%** | 0.473 | 0.915 |
+| canary | 12 | 75.0% | **100.0%** | 0.462 | 1.000 |
+
+- 2 轮变异都被接受：v1（train 36/40、val 14/18、canary 12/12，976 字符）→ v2（train 40/40、val 16/18、canary 12/12，1187 字符），train 与 canary 全通过后停止。
+- 用量：实际调用 250 次 + 缓存命中 294 次，约 26.6 万 tokens。
+- test 上的两处错误都是 `escalate_human` / `ask_clarification` 的边界（`other` 类与辱骂并存）。
+- 经验：第一版数据集随机采样，`已使用 → deny` 在 train 里只有 1 条独立证据，evolver 3 轮未接受任何候选（train 最高 36/40 但 canary 卡在 11/12 或类 recall 下降）；改为按 18 个规则场景均衡生成后，2 轮即收敛。说明**隐藏规则的训练覆盖度直接决定任务是否可学**。
+- 报告：[results/dialogue_quick3/report.md](results/dialogue_quick3/report.md)，最终 prompt：[results/dialogue_quick3/v002.txt](results/dialogue_quick3/v002.txt)。
+
+![多轮任务学习曲线](results/dialogue_quick3/learning_curve.png)
+
 ## 已知局限与下一步
 
-- 当前任务仍是单轮分类、规则可一次归纳，学习曲线很快收敛；下一步应引入多步工具调用、规则依赖顺序、歧义/冲突样例。
+- 单轮 intent 任务上 test 已到 20/20 上限（消融区分度有限），且与 GEPA 都能到 100%；多轮 dialogue 任务更有区分度（test 44.4% → 88.9%），但当前是「静态多轮文本」而非真实多步工具调用（没有工具返回、没有 agent 自己的动作轨迹）。
+- dialogue 任务对隐藏规则的训练覆盖度很敏感：随机采样版本 evolver 3 轮无接受，规则场景均衡版本 2 轮收敛；后续可以研究自动化的规则覆盖度检查。
 - 真实 API 单次调用延迟较高（中位 ~17s），完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
 - 只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt。
-- 单轮分类指标已齐，但还没有跨任务迁移与权重进化。
+- 单轮/多轮分类指标已齐，但还没有跨任务迁移与权重进化；GEPA 基线目前只比了 intent 和 dialogue 两个任务的 test 准确率，尚未比较 token 成本与方差。
