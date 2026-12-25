@@ -4,7 +4,7 @@
 
 v1 是一个 550 行的教学 demo；v2 补齐了评测可信度、搜索能力、工程化与可复现性，目标是能作为后续 agent 项目的地基。
 
-![实验结果总览：四任务提升、多种子稳定性与消融对照](docs/overview.png)
+![实验结果总览：新默认配置下四任务提升、多种子稳定性、消融与契约 canary 通过率](docs/overview.png)
 
 | 任务 | 类型 | baseline test | final test | 规模 |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ scripts/
   demo_gate.py         离线演示门控拒绝/通过（不调用 API）
 tests/                 72 个单测 + mock e2e（含 intent / dialogue / toolflow、规则覆盖、策略规划与多组件）
 dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json，及 _big/_s2/_s3 复核集；legacy/ 为 v1 原始数据
-docs/                  overview.png：实验结果总览图
+docs/                  overview.png：新默认配置实验结果总览图
 results/               已提交的实验报告、最终 prompt、汇总表与评测 JSON
 runs/                  运行产物（gitignored）
 legacy_results/        v1 原始结果（仅存档）

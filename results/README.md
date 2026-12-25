@@ -64,4 +64,4 @@
 
 ## 总览图
 
-`docs/overview.png`：四任务提升、多种子稳定性与消融对照。
+`docs/overview.png`：新默认配置下四任务提升、多种子稳定性、消融与契约 canary 通过率。
