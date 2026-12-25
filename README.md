@@ -62,7 +62,7 @@ scripts/
   run_multiseed.py    串行跑 dialogue / toolflow 多种子并汇总 results/multiseed.md
   eval_split.py       对指定 prompt 与 split 文件做单次评测
   demo_gate.py         离线演示门控拒绝/通过（不调用 API）
-tests/                 71 个单测 + mock e2e（含 intent / dialogue / toolflow、规则覆盖、策略规划与多组件）
+tests/                 72 个单测 + mock e2e（含 intent / dialogue / toolflow、规则覆盖、策略规划与多组件）
 dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json，及 _big/_s2/_s3 复核集；legacy/ 为 v1 原始数据
 docs/                  overview.png：实验结果总览图
 results/               已提交的实验报告、最终 prompt、汇总表与评测 JSON
@@ -202,22 +202,23 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 已提交结果的文件索引见 [results/README.md](results/README.md)；`runs/` 下各次运行的 `report.md` 含学习曲线、per-class 指标、版本演进、用量。离线 mock 端到端验证：baseline train 55% → 100%，test 56% → 100%（1 轮）。真实 API 运行结果见下文表格。
 
-### 新默认配置运行（`results/v2_*`，四个任务，quick）
+### 新默认配置运行（`results/v3_*`，四个任务，quick）
 
-使用阿里云 MaaS 端点（`deepseek-v4.1-flash`）、独立缓存目录与当前默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2`、val 停止、LLM 策略规划器、compress/rules 自动候选）：
+使用阿里云 MaaS 端点（`deepseek-v4.1-flash`）、独立缓存目录与当前默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2` 且不超过剩余错题数、`prompt_min_limit=1800`、val 停止、LLM 策略规划器、rules/crossover 候选）：
 
 | 任务 | 规模（train/val/test） | baseline test | final test | baseline → final train | baseline → final val | baseline → final canary | 实际调用 / 缓存 | 接受/版本 | 最佳版本 |
 |---|---|---|---|---|---|---|---|---|---|
-| `refund` | 40/20/20 | 14/20 (70.0%) | **20/20 (100.0%)** | 25→40 / 40 | 14→20 / 20 | 7→12 / 12 | 243 / 272 | 2/3 | v2 |
-| `intent` | 40/20/20 | 20/20 (100.0%) | 20/20 (100.0%) | 36→36 / 40 | 18→18 / 20 | 12→12 / 12 | 102 / 132 | 1/5 | v0 |
-| `dialogue` | 40/18/18 | 10/18 (55.6%) | **16/18 (88.9%)** | 17→40 / 40 | 6→16 / 18 | 9→12 / 12 | 377 / 462 | 3/7 | v3 |
-| `toolflow` | 40/18/18（vote=1） | 7/18 (38.9%) | **17/18 (94.4%)** | 23→39 / 40 | 8→17 / 18 | 9→12 / 12 | 573 / 140 | 2/5 | v1 |
+| `refund` | 40/20/20 | 14/20 (70.0%) | **20/20 (100.0%)** | 25→40 / 40 | 14→20 / 20 | 6→12 / 12 | 188 / 208 | 2/2 | v1 |
+| `intent` | 40/20/20 | 20/20 (100.0%) | 20/20 (100.0%) | 36→40 / 40 | 18→19 / 20 | 12→12 / 12 | 267 / 304 | 3/5 | v4 |
+| `dialogue` | 40/18/18 | 9/18 (50.0%) | **16/18 (88.9%)** | 17→40 / 40 | 6→16 / 18 | 8→12 / 12 | 405 / 492 | 4/6 | v2 |
+| `toolflow` | 40/18/18（vote=1） | 7/18 (38.9%) | **17/18 (94.4%)** | 23→40 / 40 | 8→17 / 18 | 9→12 / 12 | 563 / 116 | 3/9 | v3 |
 
-- **refund**：策略规划器在基线只有 190 字符时选择 `full` 并定位到 `refund_request` 与 `transfer_to_human` 的边界；v1 被 canary 契约门拒绝（`ca003`，8/9），规划器下一轮把 canary 失败写进 focus 并修复，v2 接受（train 40/40、val 20/20、canary 12/12）；第 3 轮规划器判断 val 已饱和，主动 `stop=True`。共 3 轮、243 次调用。
-- **intent**：基线 test 已饱和（20/20，train 36/40）；4 个候选全部被静态长度门拒绝（1501–1952 > 1200），因为初始 prompt 只有 238 字符，变异器在 1200 字符内写不下完整规则。最终未接受任何候选。这说明 `prompt_min_limit=1200` 对短初始 prompt 的任务偏紧，是下一步要调的点。
-- **dialogue**：3 轮接受 2 个候选（v1 train 33/40 → v3 train 40/40、val 16/18），test 从 10/18 提到 16/18；crossover 与后续 full 候选被 `MIN_GAIN_CASES=2` 拒绝（只多对 1 条，gain=+0.025），最终 val 未再提升而停止。
-- **toolflow**：第 1 轮 full 候选即被接受（train 39/40、val 17/18、canary 12/12），test 从 7/18 提到 17/18；第 2、3 轮策略规划器主动选择 `rules` 定向编辑，另有 1 个 crossover 候选，三者都只多对 1 条（gain=+0.025），被最小提升条数门拒绝，随后 patience 耗尽停止。
-- **工具描述组件**：本轮真实运行中 `tools` 没有变化——模型在 `full` 模式下有时输出 `"tools": null`，有时输出 `{工具名: 描述}` 对象而不是字符串；已修复解析器以接受对象形式（`89aa4af`），但该修复是在这批运行之后做的，`tools` 进化的真实效果尚未验证。
+- **refund**：第 1 轮 full 候选直接通过（train 40/40、val 20/20、canary 12/12）；第 2 轮规划器判断 val 已饱和，主动 `stop=True`。
+- **intent**：第 1 轮两个 full 候选仍超长被拒（2290 / 1823 > 1800）；规划器第 2 轮改选 `rules` 定向编辑，v3（train 39/40、val 19/20）与 v4（train 40/40、val 19/20）连续被接受，test 保持 20/20。
+- **dialogue**：第 1 轮 full 候选接受；第 2 轮 `rules` 候选与 crossover 候选都被接受（train 40/40、val 16/18）；第 3 轮 full 候选因类 recall 与 macro-F1 下降被分数门拒绝，crossover 无增益被拒，随后 val 未再提升而停止。
+- **toolflow**：第 1 轮 full 候选接受（train 39/40、val 16/18）；第 2 轮 `rules` 候选 v3 接受（train 40/40、val 17/18）；后续 `rules` 候选因与历史版本重复被静态门拒绝，crossover 无增益被拒，patience 耗尽停止。
+- **工具描述组件**：`v3_refund` 的变异响应已输出 `{工具名: 描述}` 对象并被解析，但内容与原工具描述相同，因此 `tools` 在四个任务中仍未发生实质变化；`tools` 进化的真实效果仍待验证。
+- 更早一轮 `results/v2_*` 运行在 `prompt_min_limit=1200` 与未封顶 `MIN_GAIN_CASES` 下完成，intent 候选全部因长度超限被拒（最终 v0）；其余三任务结果与 v3 接近，保留作为参数调整前的对照。
 - 旧默认配置（全量 canary 硬门、无 `MIN_GAIN_CASES`、train+canary 全过即停、无策略规划器）下的历史结果见下文各小节；新旧数字的基线会因端点/默认值不同而波动，不能直接逐项对比。
 
 ### 真实 API 运行（`runs/real-quick5`，`--quick` 预设）
@@ -386,7 +387,7 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - **统计功效**：intent 的 20 条 test 已饱和（消融区分度有限）；dialogue / toolflow 用 54 条 held-out test + 3 个数据 seed，但 95% CI 仍有约 ±7–9 个百分点。后续可继续扩大 test 与 seed 数。
 - **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。现已默认只把契约作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=0` 恢复全量硬门）；新默认下的单次 quick 四任务结果见「新默认配置运行」，多种子与消融尚未用新默认重跑。
 - **证据完整度**：dialogue / toolflow 对隐藏规则的训练覆盖度与证据表完整度敏感（随机采样，或证据表缺 `get_order` 返回的事实时，多轮无接受）；现已加规则分支覆盖单测，后续可做自动化的证据完整度检查。
-- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器。新默认下 intent 的候选全部卡在 1200 字符长度上限（初始 prompt 仅 238 字符），说明 `prompt_min_limit` 对短初始 prompt 偏紧；`tools` 进化的真实效果、策略规划器与压缩候选的消融也还没做。
+- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器。把 `prompt_min_limit` 提到 1800 并把 `MIN_GAIN_CASES` 封顶为剩余错题数后，intent 已能通过 `rules` 定向编辑接受候选；`tools` 进化的真实效果、策略规划器与压缩候选的消融也还没做。
 - **工具环境**：toolflow 的 `get_order` 是本地模拟函数，返回固定订单记录；不是真实 API/数据库，也没有长轨迹与工具失败状态机。
 - **进化范围**：当前可进化 system prompt（按 role/rules/examples/format/safety 分块）与工具/标签描述；输出 schema、子 prompt、跨任务迁移与权重进化仍未覆盖。
 - **成本**：真实 API 单次调用延迟中位 ~17s，完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。

@@ -12,7 +12,16 @@
 
 ## 各任务代表运行
 
-新默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2`、val 停止、LLM 策略规划器、compress/rules 自动候选），阿里云 MaaS 端点：
+当前默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2` 且不超过剩余错题数、`prompt_min_limit=1800`、val 停止、LLM 策略规划器、rules/crossover 候选），阿里云 MaaS 端点：
+
+| 目录 | 任务 | 说明 |
+|---|---|---|
+| [v3_refund/](v3_refund/) | refund | test 14/20 → 20/20，canary 6/12 → 12/12，188 次调用，2 轮规划器主动停止 |
+| [v3_intent/](v3_intent/) | intent | test 20/20 → 20/20；full 超长被拒后改走 rules，train 36→40、val 18→19，267 次调用 |
+| [v3_dialogue/](v3_dialogue/) | dialogue | test 9/18 → 16/18，canary 8/12 → 12/12，405 次调用，rules 与 crossover 均有接受 |
+| [v3_toolflow/](v3_toolflow/) | toolflow | test 7/18 → 17/18，canary 9/12 → 12/12，563 次调用，rules 候选被接受 |
+
+参数调整前的对照运行（`prompt_min_limit=1200`、`MIN_GAIN_CASES` 未封顶）：
 
 | 目录 | 任务 | 说明 |
 |---|---|---|
