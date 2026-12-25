@@ -163,3 +163,26 @@ def test_tools_component_checked():
     assert basic_issues(
         task, "old", prompt, FakeStore(), _settings(), old_tools="旧工具", new_tools="新工具"
     ) == []
+
+
+def test_min_gain_cases_capped_by_remaining_errors():
+    # 39/40 correct: only 1 error left, a 1-case fix must pass the gain check
+    best = make_eval(
+        [("refund_request", "refund_request", True)] * 39
+        + [("refund_request", "transfer_to_human", False)]
+    )
+    new = make_eval([("refund_request", "refund_request", True)] * 40)
+    issues, stats = score_issues(best, new, _settings())
+    assert issues == [] and stats["gain_cases"] == 1 and stats["min_cases"] == 1
+
+    # 38/40 correct: 2 errors left, still need 2-case improvement
+    best2 = make_eval(
+        [("refund_request", "refund_request", True)] * 38
+        + [("refund_request", "transfer_to_human", False)] * 2
+    )
+    new2 = make_eval(
+        [("refund_request", "refund_request", True)] * 39
+        + [("refund_request", "transfer_to_human", False)]
+    )
+    issues2, stats2 = score_issues(best2, new2, _settings())
+    assert any("提升不足" in i for i in issues2) and stats2["min_cases"] == 2

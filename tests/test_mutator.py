@@ -55,7 +55,7 @@ def test_mutator_respects_prompt_min_limit_and_feedback():
     assert len(backend.all_messages) == 2  # mutation + critique
     user = backend.all_messages[0][-1]["content"]
     assert "核对" in backend.all_messages[1][-1]["content"]
-    assert "不超过 1200 字符" in user
+    assert "不超过 1800 字符" in user
     assert "契约失败样例" in user
     assert "契约失败样例" in user and "应走 refund_request" in user
     assert "之前被拒绝的尝试" in user

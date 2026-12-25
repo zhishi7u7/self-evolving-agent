@@ -45,7 +45,7 @@ class Settings:
     require_significance: bool = False
     significance_alpha: float = 0.05
     prompt_max_growth: float = 2.0
-    prompt_min_limit: int = 1200
+    prompt_min_limit: int = 1800
     similarity_reject: float = 0.95
     probe_count: int = 16
     probe_tolerance: int = 1

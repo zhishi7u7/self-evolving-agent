@@ -55,6 +55,12 @@ def score_issues(best_train: dict, new_train: dict, settings,
     shorter = bool(parent_len and new_len and new_len < parent_len)
     stats["shorter"] = shorter
     min_cases = int(getattr(settings, "min_gain_cases", 0))
+    total = best_train.get("total")
+    passed = best_train.get("passed")
+    if min_cases > 0 and total is not None and passed is not None:
+        # at the tail, never demand more case improvements than errors left
+        min_cases = min(min_cases, max(0, int(total) - int(passed)))
+    stats["min_cases"] = min_cases
     gain_ok = gain >= settings.min_gain and (min_cases <= 0 or gain_cases >= min_cases)
     if not gain_ok and not (shorter and gain >= 0 and not regressions):
         issues.append(
