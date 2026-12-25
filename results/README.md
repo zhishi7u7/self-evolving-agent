@@ -41,6 +41,14 @@
 
 每个目录含 `report.md`（学习曲线、per-class 指标、版本演进、用量）、`summary.json`、`learning_curve.png` 和最终 `vNNN.txt` prompt。
 
+## 工具描述单步验证
+
+| 文件 | 内容 |
+|---|---|
+| [tools_evolution/tools.txt](tools_evolution/tools.txt) | `refund` 基线 train 评测做一次 `tools` 变异得到的工具描述（115→531 字符） |
+
+固定初始 prompt（75 字符）、只替换工具描述、全量 split、vote=1：train 72→79 / 100，val 32→42 / 50，test 30→39 / 50（60% → 78%）。
+
 ## 扩大 test 复核（54 条，新 seed）
 
 | 文件 | 内容 |
