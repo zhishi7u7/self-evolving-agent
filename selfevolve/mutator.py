@@ -11,7 +11,7 @@ TOOLS_MUTATOR_SYSTEM = """你是 prompt 优化专家，负责改进工具/标签
 1. 只改工具描述，不改系统提示词
 2. 不得写死具体样例、订单号、人名或原句
 3. 保留原有工具/标签名称与输出格式约束
-4. 只输出 JSON：{"rationale": "修改理由", "tools": "完整的新工具描述"}"""
+4. 只输出 JSON：{"rationale": "修改理由", "tools": "完整的新工具描述（字符串，或 {工具名: 描述} 对象）"}"""
 
 
 def cluster_failures(task, details: list[dict], max_examples: int = 20) -> str:
@@ -98,6 +98,21 @@ def _merge_block_only(current_doc: PromptDoc, doc: PromptDoc, block: str) -> Pro
     return PromptDoc(merged)
 
 
+def _normalize_tools(value) -> str:
+    """Accept either a full tools string or a {name: description} mapping."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        lines = []
+        for name, desc in value.items():
+            if isinstance(desc, dict):
+                desc = " | ".join(f"{k}: {v}" for k, v in desc.items())
+            text = str(desc).strip()
+            lines.append(f"- {name}: {text}" if text else f"- {name}")
+        return "\n".join(lines)
+    return ""
+
+
 def mutate(task, backend: Backend, prompt: str, train_eval: dict, settings,
            focus: str | None = None, prev_rationales: list[str] | None = None,
            tools_desc: str = "", extra_failures: list[dict] | None = None,
@@ -149,13 +164,13 @@ def mutate(task, backend: Backend, prompt: str, train_eval: dict, settings,
             except LLMError:
                 continue
             data = extract_json(raw) or {}
-            if isinstance(data.get("tools"), str) and data["tools"].strip():
+            if _normalize_tools(data.get("tools")):
                 break
-        new_tools = data.get("tools") if isinstance(data, dict) else ""
+        new_tools = _normalize_tools(data.get("tools")) if isinstance(data, dict) else ""
         return {
             "prompt": prompt,
             "blocks": current_doc.blocks,
-            "tools": (new_tools or "").strip() or current_tools,
+            "tools": new_tools or current_tools,
             "rationale": (data.get("rationale") or "").strip() if isinstance(data, dict) else "",
             "raw": raw,
             "audit_issues": "",
@@ -213,7 +228,7 @@ def mutate(task, backend: Backend, prompt: str, train_eval: dict, settings,
             "但必须保留全部判定条件、优先级、输出格式与安全声明。\n"
         )
     tools_hint = (
-        "\n可选：如工具描述需要改进，可在 JSON 中额外输出 tools 字段；否则保持当前工具描述。"
+        "\n可选：如工具描述需要改进，可在 JSON 中额外输出 tools 字段（完整字符串，或 {工具名: 描述} 对象）；否则保持当前工具描述。"
         if mode == "full" else ""
     )
     field_hint = task.field_hint() if hasattr(task, "field_hint") else ""
@@ -275,8 +290,8 @@ def mutate(task, backend: Backend, prompt: str, train_eval: dict, settings,
         if crit_doc is not None and crit_doc.render():
             doc = _merge_block_only(current_doc, crit_doc, mode) if mode in BLOCK_ORDER else crit_doc
     new_tools = current_tools
-    if mode == "full" and isinstance(data.get("tools"), str) and data["tools"].strip():
-        new_tools = data["tools"].strip()
+    if mode == "full":
+        new_tools = _normalize_tools(data.get("tools")) or current_tools
     return {
         "prompt": doc.render(),
         "blocks": doc.blocks,

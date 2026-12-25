@@ -163,3 +163,34 @@ def test_mutator_full_mode_can_update_tools():
     )
     assert out["tools"] == "新工具"
     assert "新提示词" in out["prompt"]
+
+
+
+def test_mutator_accepts_tools_mapping_in_full_and_tools_modes():
+    class MappingToolsBackend(RecordingBackend):
+        def chat(self, messages, *, temperature=0.0, max_tokens=800, reasoning_effort="none"):
+            self.all_messages.append(messages)
+            return json.dumps(
+                {
+                    "rationale": "r",
+                    "prompt": "新提示词 只输出 JSON tool",
+                    "tools": {"refund_request": "自动退款", "cancel_order": "取消订单"},
+                },
+                ensure_ascii=False,
+            )
+
+    settings = Settings()
+    settings.critique = False
+    out = mutate(
+        RefundTask(), MappingToolsBackend(), "旧提示词", _train_eval(), settings,
+        tools_desc="旧工具", parent_tools="旧工具", mode="full",
+    )
+    assert "- refund_request: 自动退款" in out["tools"]
+    assert "- cancel_order: 取消订单" in out["tools"]
+
+    out2 = mutate(
+        RefundTask(), MappingToolsBackend(), "旧提示词", _train_eval(), settings,
+        tools_desc="旧工具", parent_tools="旧工具", mode="tools",
+    )
+    assert out2["prompt"] == "旧提示词"
+    assert "- refund_request: 自动退款" in out2["tools"]
