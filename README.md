@@ -217,9 +217,46 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - **intent**：第 1 轮两个 full 候选仍超长被拒（2290 / 1823 > 1800）；规划器第 2 轮改选 `rules` 定向编辑，v3（train 39/40、val 19/20）与 v4（train 40/40、val 19/20）连续被接受，test 保持 20/20。
 - **dialogue**：第 1 轮 full 候选接受；第 2 轮 `rules` 候选与 crossover 候选都被接受（train 40/40、val 16/18）；第 3 轮 full 候选因类 recall 与 macro-F1 下降被分数门拒绝，crossover 无增益被拒，随后 val 未再提升而停止。
 - **toolflow**：第 1 轮 full 候选接受（train 39/40、val 16/18）；第 2 轮 `rules` 候选 v3 接受（train 40/40、val 17/18）；后续 `rules` 候选因与历史版本重复被静态门拒绝，crossover 无增益被拒，patience 耗尽停止。
-- **工具描述组件**：`v3_*` 四个任务中工具描述未发生实质变化（模型在 `full` 模式下输出 `{工具名: 描述}` 对象且内容与原描述相同）。修复解析器后单独用真实 API 验证了 `tools` 模式：对 `refund` 基线 train 评测做一次 `tools` 变异（1 次调用），工具描述从 115 字符扩到 531 字符（补充适用条件与边界）；提示词固定为初始 prompt（75 字符），只替换工具描述，全量 split、vote=1 下 train 72→79 / 100、val 32→42 / 50、test 30→39 / 50（60% → 78%）。产物见 [results/tools_evolution/tools.txt](results/tools_evolution/tools.txt)。该验证在 `v3_*` 运行之后单独完成，未走完整门控流程，也未在 `full` 模式演化中自然产生 `tools` 变更。
+- **工具描述组件**：`v3_*` 四个任务中工具描述未发生实质变化（模型在 `full` 模式下输出 `{工具名: 描述}` 对象且内容与原描述相同）。修复解析器后单独用真实 API 验证了 `tools` 模式：对 `refund` 基线 train 评测做一次 `tools` 变异（1 次调用），工具描述从 115 字符扩到 531 字符（补充适用条件与边界）；提示词固定为初始 prompt（75 字符），只替换工具描述，全量 split、vote=1 下 train 72→79 / 100、val 32→42 / 50、test 30→39 / 50（60% → 78%）。产物见 [results/tools_evolution/tools.txt](results/tools_evolution/tools.txt)。该验证在 `v3_*` 运行之后单独完成，未走完整门控流程；后续「新默认配置消融」的 toolflow 默认组与 no_strategy 组中，`full` 候选已自然更新工具描述并被接受。
 - 更早一轮 `results/v2_*` 运行在 `prompt_min_limit=1200` 与未封顶 `MIN_GAIN_CASES` 下完成，intent 候选全部因长度超限被拒（最终 v0）；其余三任务结果与 v3 接近，保留作为参数调整前的对照。
 - 旧默认配置（全量 canary 硬门、无 `MIN_GAIN_CASES`、train+canary 全过即停、无策略规划器）下的历史结果见下文各小节；新旧数字的基线会因端点/默认值不同而波动，不能直接逐项对比。
+
+### 新默认配置消融（策略规划器 / compress，quick）
+
+当前默认配置下对 intent / dialogue / toolflow 比较默认（LLM 策略规划器 + rules/compress 自动候选）、`EVOLVE_LLM_STRATEGY=0`、以及 `EVOLVE_LLM_STRATEGY=0 EVOLVE_COMPRESS=0`（每组独立缓存）：
+
+| 任务 | 配置 | baseline test | final test | final train | final val | final canary | 接受/版本 | 实际调用 | tools 变化 |
+|---|---|---|---|---|---|---|---|---|---|
+| intent | default | 95.0% (19/20) | **100.0%** | 40/40 | 19/20 | 12/12 | 2/7 | 277 | 否 |
+| intent | no_strategy | 100.0% (20/20) | **100.0%** | 40/40 | 19/20 | 12/12 | 2/7 | 356 | 否 |
+| intent | no_strategy_no_compress | 95.0% (19/20) | **100.0%** | 40/40 | 19/20 | 12/12 | 2/4 | 270 | 否 |
+| dialogue | default | 55.6% (10/18) | **88.9%** (16/18) | 40/40 | 16/18 | 12/12 | 4/7 | 448 | 否 |
+| dialogue | no_strategy | 55.6% (10/18) | **88.9%** (16/18) | 40/40 | 16/18 | 12/12 | 2/9 | 322 | 否 |
+| dialogue | no_strategy_no_compress | 50.0% (9/18) | **88.9%** (16/18) | 40/40 | 16/18 | 12/12 | 3/7 | 296 | 否 |
+| toolflow | default | 44.4% (8/18) | **94.4%** (17/18) | 40/40 | 17/18 | 12/12 | 2/7 | 500 | **是**（491→534） |
+| toolflow | no_strategy | 38.9% (7/18) | 83.3% (15/18) | 39/40 | 14/18 | 12/12 | 2/10 | 474 | 是（491→488） |
+| toolflow | no_strategy_no_compress | 44.4% (8/18) | 88.9% (16/18) | 40/40 | 16/18 | 12/12 | 2/6 | 570 | 否 |
+
+- intent 与 dialogue 三组 final test 都到 20/20 与 16/18，差异主要体现在调用量与版本数：dialogue 默认组接受 4 个版本（含 1 个 `rules`），no_strategy 组 9 个版本只接受 2 个。
+- toolflow 上默认组 final test 17/18，高于 no_strategy 的 15/18 与 no_strategy_no_compress 的 16/18；默认组与 no_strategy 组的首轮 `full` 候选都自然更新了工具描述（`tools` 491→534 / 491→488 字符）并被接受，说明多组件进化在完整流程中已能触发。
+- 样本量小（test 18–20，每组单次），差异只能作方向性参考；完整表见 [results/ablations.md](results/ablations.md)。
+
+### 新默认配置多种子（dialogue / toolflow，test 54）
+
+当前默认配置下重跑 3 个数据 seed（quick 协议：train 40 / val 18 / test 54，vote=1，rounds=2，patience=2）；s1 的 test 54 用 `dataset/*_test_big.json` 复核，s2/s3 直接使用各自 54 条 test：
+
+| 任务 | seed | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
+|---|---|---|---|---|---|---|---|---|
+| dialogue | s1 | 37.0% (20/54) | **88.9%** (48/54) | 40/40 | 16/18 | 12/12 | 2/4 | 262 |
+| dialogue | s2 | 35.2% (19/54) | **92.6%** (50/54) | 40/40 | 17/18 | 11/12 | 2/2 | 252 |
+| dialogue | s3 | 35.2% (19/54) | **92.6%** (50/54) | 40/40 | 17/18 | 12/12 | 2/2 | 252 |
+| toolflow | s1 | 40.7% (22/54) | **79.6%** (43/54) | 39/40 | 15/18 | 12/12 | 2/4 | 345 |
+| toolflow | s2 | 42.6% (23/54) | **98.1%** (53/54) | 40/40 | 17/18 | 12/12 | 3/5 | 696 |
+| toolflow | s3 | 44.4% (24/54) | **72.2%** (39/54) | 36/40 | 13/18 | 11/12 | 2/4 | 572 |
+
+- dialogue：baseline 35.8% ± 1.1% → final **91.4% ± 2.1%**（n=3）；对比旧默认（仅契约硬门）的 84.0% ± 4.7%。
+- toolflow：baseline 42.6% ± 1.9% → final **83.3% ± 13.4%**（n=3）；对比旧默认（仅契约硬门）的 79.0% ± 10.2%，均值更高但 s1/s3 方差仍大。
+- 新默认下 s2/s3 也都有候选被接受（旧默认下 s2/s3 曾因策略边界 canary 或 train 不足被拒），s1 在 2 轮内同样有接受并提升；三个 seed 的最终工具描述均未变化。完整表见 [results/multiseed.md](results/multiseed.md)。
 
 ### 真实 API 运行（`runs/real-quick5`，`--quick` 预设）
 
@@ -385,9 +422,9 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 ## 已知局限与下一步
 
 - **统计功效**：intent 的 20 条 test 已饱和（消融区分度有限）；dialogue / toolflow 用 54 条 held-out test + 3 个数据 seed，但 95% CI 仍有约 ±7–9 个百分点。后续可继续扩大 test 与 seed 数。
-- **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。现已默认只把契约作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=0` 恢复全量硬门）；新默认下的单次 quick 四任务结果见「新默认配置运行」，多种子与消融尚未用新默认重跑。
+- **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。现已默认只把契约作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=0` 恢复全量硬门）；新默认下的单次 quick、消融与多种子结果见上文，dialogue 多种子从 84.0% ± 4.7% 提升到 91.4% ± 2.1%，toolflow 从 79.0% ± 10.2% 变为 83.3% ± 13.4%（方差仍大）。
 - **证据完整度**：dialogue / toolflow 对隐藏规则的训练覆盖度与证据表完整度敏感（随机采样，或证据表缺 `get_order` 返回的事实时，多轮无接受）；现已加规则分支覆盖单测，后续可做自动化的证据完整度检查。
-- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器。把 `prompt_min_limit` 提到 1800 并把 `MIN_GAIN_CASES` 封顶为剩余错题数后，intent 已能通过 `rules` 定向编辑接受候选；`tools` 模式已用真实 API 单步验证有效（见上），但尚未在完整演化中自然触发，策略规划器与压缩候选的消融也还没做。
+- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器。把 `prompt_min_limit` 提到 1800 并把 `MIN_GAIN_CASES` 封顶为剩余错题数后，intent 已能通过 `rules` 定向编辑接受候选；`tools` 模式既做了单步验证，也在 toolflow 消融的默认/no_strategy 组中自然触发了工具描述更新；策略规划器与 compress 的消融已补（test 规模小，仅方向性参考），尚未做多目标 Pareto beam 搜索。
 - **工具环境**：toolflow 的 `get_order` 是本地模拟函数，返回固定订单记录；不是真实 API/数据库，也没有长轨迹与工具失败状态机。
 - **进化范围**：当前可进化 system prompt（按 role/rules/examples/format/safety 分块）与工具/标签描述；输出 schema、子 prompt、跨任务迁移与权重进化仍未覆盖。
 - **成本**：真实 API 单次调用延迟中位 ~17s，完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。

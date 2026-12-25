@@ -6,9 +6,9 @@
 
 | 文件 | 内容 |
 |---|---|
-| [ablations.md](ablations.md) | intent 任务 5 组消融（full / no_score_gate / no_canary / no_audit / vote1） |
+| [ablations.md](ablations.md) | 旧默认 intent 5 组消融 + 新默认策略规划器/compress 消融（intent / dialogue / toolflow） |
 | [seeds.md](seeds.md) | intent 任务 3 个 seed 的多种子结果 |
-| [multiseed.md](multiseed.md) | dialogue / toolflow 各 3 个 seed 的多种子结果 + canary 拆分对照 |
+| [multiseed.md](multiseed.md) | dialogue / toolflow 各 3 个 seed 的多种子结果（旧默认 + canary 拆分 + 新默认） |
 
 ## 各任务代表运行
 
@@ -57,6 +57,10 @@
 | [dialogue_bigtest_final.json](dialogue_bigtest_final.json) | dialogue 进化后，48/54 = 88.9% |
 | [toolflow_bigtest_baseline.json](toolflow_bigtest_baseline.json) | toolflow 初始 prompt，22/54 = 40.7% |
 | [toolflow_bigtest_final.json](toolflow_bigtest_final.json) | toolflow 进化后，49/54 = 90.7% |
+| [ms_dialogue_s1_bigtest_baseline.json](ms_dialogue_s1_bigtest_baseline.json) | 新默认 dialogue s1 初始 prompt，20/54 = 37.0% |
+| [ms_dialogue_s1_bigtest_final.json](ms_dialogue_s1_bigtest_final.json) | 新默认 dialogue s1 进化后，48/54 = 88.9% |
+| [ms_toolflow_s1_bigtest_baseline.json](ms_toolflow_s1_bigtest_baseline.json) | 新默认 toolflow s1 初始 prompt，22/54 = 40.7% |
+| [ms_toolflow_s1_bigtest_final.json](ms_toolflow_s1_bigtest_final.json) | 新默认 toolflow s1 进化后，43/54 = 79.6% |
 
 ## 总览图
 

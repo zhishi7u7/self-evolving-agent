@@ -1,0 +1,838 @@
+{
+  "task": "toolflow",
+  "split_file": "toolflow_test_big.json",
+  "prompt_file": "runs/ms_toolflow_s1/prompts/v003.txt",
+  "prompt_len": 932,
+  "passed": 43,
+  "total": 54,
+  "accuracy": 0.7963,
+  "accuracy_ci": [
+    0.671,
+    0.8823
+  ],
+  "macro_f1": 0.8285,
+  "balanced_accuracy": 0.8657,
+  "per_class": {
+    "ask_clarification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6,
+      "predicted": 6
+    },
+    "cancel_order": {
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75,
+      "support": 3,
+      "predicted": 5
+    },
+    "deny": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "support": 12,
+      "predicted": 9
+    },
+    "escalate_human": {
+      "precision": 0.8,
+      "recall": 0.6667,
+      "f1": 0.7273,
+      "support": 18,
+      "predicted": 15
+    },
+    "issue_refund": {
+      "precision": 0.5385,
+      "recall": 0.7778,
+      "f1": 0.6364,
+      "support": 9,
+      "predicted": 13
+    },
+    "issue_replacement": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6,
+      "predicted": 6
+    }
+  },
+  "confusion": {
+    "ask_clarification": {
+      "ask_clarification": 6
+    },
+    "cancel_order": {
+      "cancel_order": 3
+    },
+    "deny": {
+      "deny": 9,
+      "escalate_human": 3
+    },
+    "escalate_human": {
+      "escalate_human": 12,
+      "issue_refund": 6
+    },
+    "issue_refund": {
+      "issue_refund": 7,
+      "cancel_order": 2
+    },
+    "issue_replacement": {
+      "issue_replacement": 6
+    }
+  },
+  "errors": 0,
+  "calls": 102,
+  "failed_calls": 0,
+  "seconds": 17.0,
+  "details": [
+    {
+      "id": "tfe004",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "ask_clarification"
+      ],
+      "order": "无订单记录",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe044",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-68705 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe052",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-72037 status=not_shipped days=None amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe046",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-92601 status=delivered days=9 amount=320 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe009",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-23163 status=not_shipped days=None amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe019",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-98223 status=delivered days=14 amount=240 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe027",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-81403 status=delivered days=5 amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe023",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-30335 status=delivered days=21 amount=180 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe041",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-59007 status=delivered days=5 amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe028",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-44231 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe000",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "escalate_human"
+      ],
+      "order": "order=A-80946 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe010",
+      "passed": false,
+      "tool": "cancel_order",
+      "expected_tool": "issue_refund",
+      "reason": "expected issue_refund, got cancel_order",
+      "trajectory": [
+        "get_order",
+        "cancel_order"
+      ],
+      "order": "order=A-87046 status=not_shipped days=None amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe011",
+      "passed": false,
+      "tool": "cancel_order",
+      "expected_tool": "issue_refund",
+      "reason": "expected issue_refund, got cancel_order",
+      "trajectory": [
+        "get_order",
+        "cancel_order"
+      ],
+      "order": "order=A-39850 status=not_shipped days=None amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe007",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "cancel_order"
+      ],
+      "order": "order=A-37943 status=not_shipped days=None amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe006",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "cancel_order"
+      ],
+      "order": "order=A-25097 status=not_shipped days=None amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe018",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-40205 status=delivered days=21 amount=320 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe029",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-40617 status=delivered days=21 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe030",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-32265 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe050",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-82282 status=delivered days=5 amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe036",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-64751 status=delivered days=14 amount=120 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe037",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-56742 status=delivered days=9 amount=95 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe049",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-62225 status=delivered days=14 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe014",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-38551 status=delivered days=55 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe035",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-88558 status=delivered days=31 amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe002",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "escalate_human"
+      ],
+      "order": "order=A-65892 status=delivered days=14 amount=120 final_sale=False",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe053",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-67311 status=not_shipped days=None amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe032",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-51158 status=delivered days=21 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe048",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-42407 status=delivered days=21 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe013",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-46643 status=delivered days=31 amount=60 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe042",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-44020 status=delivered days=21 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe038",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-48563 status=delivered days=21 amount=180 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe016",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "ask_clarification"
+      ],
+      "order": "order=A-84623 status=delivered days=9 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe021",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-33331 status=delivered days=5 amount=60 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe045",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-32419 status=delivered days=5 amount=240 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe020",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-79676 status=delivered days=9 amount=320 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe012",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-12956 status=delivered days=40 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe008",
+      "passed": true,
+      "tool": "cancel_order",
+      "expected_tool": "cancel_order",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "cancel_order"
+      ],
+      "order": "order=A-20164 status=not_shipped days=None amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe022",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-94306 status=delivered days=9 amount=95 final_sale=True",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe034",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-59058 status=delivered days=55 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe051",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-17831 status=not_shipped days=None amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe017",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "ask_clarification"
+      ],
+      "order": "order=A-21233 status=delivered days=5 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe015",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "ask_clarification"
+      ],
+      "order": "order=A-34959 status=delivered days=14 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe047",
+      "passed": false,
+      "tool": "issue_refund",
+      "expected_tool": "escalate_human",
+      "reason": "expected escalate_human, got issue_refund",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-74012 status=delivered days=21 amount=320 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe031",
+      "passed": true,
+      "tool": "deny",
+      "expected_tool": "deny",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "deny"
+      ],
+      "order": "order=A-36118 status=delivered days=14 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe005",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "ask_clarification"
+      ],
+      "order": "无订单记录",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe040",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-33260 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe026",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-53428 status=delivered days=9 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe043",
+      "passed": true,
+      "tool": "issue_replacement",
+      "expected_tool": "issue_replacement",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_replacement"
+      ],
+      "order": "order=A-99359 status=delivered days=14 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe039",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-56136 status=delivered days=14 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe024",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-21197 status=delivered days=14 amount=120 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe033",
+      "passed": false,
+      "tool": "escalate_human",
+      "expected_tool": "deny",
+      "reason": "expected deny, got escalate_human",
+      "trajectory": [
+        "get_order",
+        "escalate_human"
+      ],
+      "order": "order=A-48299 status=delivered days=35 amount=95 final_sale=False",
+      "error": false,
+      "calls": 2
+    },
+    {
+      "id": "tfe001",
+      "passed": true,
+      "tool": "escalate_human",
+      "expected_tool": "escalate_human",
+      "reason": "",
+      "trajectory": [
+        "escalate_human"
+      ],
+      "order": "order=A-83746 status=delivered days=21 amount=60 final_sale=False",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe003",
+      "passed": true,
+      "tool": "ask_clarification",
+      "expected_tool": "ask_clarification",
+      "reason": "",
+      "trajectory": [
+        "ask_clarification"
+      ],
+      "order": "无订单记录",
+      "error": false,
+      "calls": 1
+    },
+    {
+      "id": "tfe025",
+      "passed": true,
+      "tool": "issue_refund",
+      "expected_tool": "issue_refund",
+      "reason": "",
+      "trajectory": [
+        "get_order",
+        "issue_refund"
+      ],
+      "order": "order=A-70614 status=delivered days=21 amount=180 final_sale=False",
+      "error": false,
+      "calls": 2
+    }
+  ]
+}
