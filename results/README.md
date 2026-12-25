@@ -12,6 +12,17 @@
 
 ## 各任务代表运行
 
+新默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2`、val 停止、LLM 策略规划器、compress/rules 自动候选），阿里云 MaaS 端点：
+
+| 目录 | 任务 | 说明 |
+|---|---|---|
+| [v2_refund/](v2_refund/) | refund | test 14/20 → 20/20，canary 7/12 → 12/12，243 次调用 |
+| [v2_intent/](v2_intent/) | intent | baseline test 已 20/20；候选全部因长度超限被拒，最终 v0，102 次调用 |
+| [v2_dialogue/](v2_dialogue/) | dialogue | test 10/18 → 16/18，canary 9/12 → 12/12，377 次调用 |
+| [v2_toolflow/](v2_toolflow/) | toolflow | test 7/18 → 17/18，canary 9/12 → 12/12，573 次调用 |
+
+旧默认配置下的历史代表运行：
+
 | 目录 | 任务 | 说明 |
 |---|---|---|
 | [real-quick5/](real-quick5/) | refund | 真实 API 首次运行，test 55% → 100% |

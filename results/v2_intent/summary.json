@@ -1,0 +1,893 @@
+{
+  "task": "intent",
+  "run_dir": "runs/v2_intent",
+  "best_id": 0,
+  "pareto_front": [
+    0
+  ],
+  "best_prompt": "You are a customer support intent classifier. Read the customer message and choose the correct intent label.\nOutput only a JSON object of the form {\"label\": \"<label>\"}.",
+  "best_tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+  "best_blocks": {
+    "body": "You are a customer support intent classifier. Read the customer message and choose the correct intent label.\nOutput only a JSON object of the form {\"label\": \"<label>\"}."
+  },
+  "baseline": {
+    "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+    "train": {
+      "accuracy": 0.9,
+      "accuracy_ci": [
+        0.7695,
+        0.9604
+      ],
+      "macro_f1": 0.8958,
+      "balanced_accuracy": 0.9,
+      "passed": 36,
+      "total": 40,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10,
+          "predicted": 10
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10,
+          "predicted": 10
+        },
+        "get_refund": {
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333,
+          "support": 10,
+          "predicted": 14
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "support": 10,
+          "predicted": 6
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 10
+        },
+        "change_order": {
+          "change_order": 10
+        },
+        "get_refund": {
+          "get_refund": 10
+        },
+        "track_refund": {
+          "get_refund": 4,
+          "track_refund": 6
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 80,
+      "vote": 2
+    },
+    "val": {
+      "accuracy": 0.9,
+      "accuracy_ci": [
+        0.699,
+        0.9721
+      ],
+      "macro_f1": 0.9,
+      "balanced_accuracy": 0.9,
+      "passed": 18,
+      "total": 20,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "get_refund": {
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8,
+          "support": 5,
+          "predicted": 5
+        },
+        "track_refund": {
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8,
+          "support": 5,
+          "predicted": 5
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 5
+        },
+        "change_order": {
+          "change_order": 5
+        },
+        "get_refund": {
+          "track_refund": 1,
+          "get_refund": 4
+        },
+        "track_refund": {
+          "track_refund": 4,
+          "get_refund": 1
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 40,
+      "vote": 2
+    },
+    "canary": {
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.7575,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "passed": 12,
+      "total": 12,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "get_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 3
+        },
+        "change_order": {
+          "change_order": 3
+        },
+        "get_refund": {
+          "get_refund": 3
+        },
+        "track_refund": {
+          "track_refund": 3
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 24,
+      "vote": 2
+    },
+    "test": {
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.8389,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "passed": 20,
+      "total": 20,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "get_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 5
+        },
+        "change_order": {
+          "change_order": 5
+        },
+        "get_refund": {
+          "get_refund": 5
+        },
+        "track_refund": {
+          "track_refund": 5
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 40,
+      "vote": 2
+    }
+  },
+  "final": {
+    "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+    "train": {
+      "accuracy": 0.9,
+      "accuracy_ci": [
+        0.7695,
+        0.9604
+      ],
+      "macro_f1": 0.8958,
+      "balanced_accuracy": 0.9,
+      "passed": 36,
+      "total": 40,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10,
+          "predicted": 10
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10,
+          "predicted": 10
+        },
+        "get_refund": {
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333,
+          "support": 10,
+          "predicted": 14
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "support": 10,
+          "predicted": 6
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 10
+        },
+        "change_order": {
+          "change_order": 10
+        },
+        "get_refund": {
+          "get_refund": 10
+        },
+        "track_refund": {
+          "get_refund": 4,
+          "track_refund": 6
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 80,
+      "vote": 2
+    },
+    "val": {
+      "accuracy": 0.9,
+      "accuracy_ci": [
+        0.699,
+        0.9721
+      ],
+      "macro_f1": 0.9,
+      "balanced_accuracy": 0.9,
+      "passed": 18,
+      "total": 20,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "get_refund": {
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8,
+          "support": 5,
+          "predicted": 5
+        },
+        "track_refund": {
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8,
+          "support": 5,
+          "predicted": 5
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 5
+        },
+        "change_order": {
+          "change_order": 5
+        },
+        "get_refund": {
+          "track_refund": 1,
+          "get_refund": 4
+        },
+        "track_refund": {
+          "track_refund": 4,
+          "get_refund": 1
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 40,
+      "vote": 2
+    },
+    "canary": {
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.7575,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "passed": 12,
+      "total": 12,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "get_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "predicted": 3
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 3
+        },
+        "change_order": {
+          "change_order": 3
+        },
+        "get_refund": {
+          "get_refund": 3
+        },
+        "track_refund": {
+          "track_refund": 3
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 24,
+      "vote": 2
+    },
+    "test": {
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.8389,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "balanced_accuracy": 1.0,
+      "passed": 20,
+      "total": 20,
+      "per_class": {
+        "cancel_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "change_order": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "get_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        },
+        "track_refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5,
+          "predicted": 5
+        }
+      },
+      "confusion": {
+        "cancel_order": {
+          "cancel_order": 5
+        },
+        "change_order": {
+          "change_order": 5
+        },
+        "get_refund": {
+          "get_refund": 5
+        },
+        "track_refund": {
+          "track_refund": 5
+        }
+      },
+      "errors": 0,
+      "uncertain": 0,
+      "calls": 40,
+      "vote": 2
+    }
+  },
+  "strategies": [
+    {
+      "round": 1,
+      "parent_id": 0,
+      "mode": "full",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "stop": false,
+      "reason": "当前 val=0.9，仍有明确混淆（期望 track_refund 实际 get_refund），且仅第 1 轮、patience 充足；应基于基线完整重写提示词，补充退款查询/追踪类意图的判定规则与反例，并同步澄清工具描述，以提升区分度。"
+    },
+    {
+      "round": 2,
+      "parent_id": 0,
+      "mode": "full",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "stop": false,
+      "reason": "当前 val=0.9，仍有提升空间；主要混淆是 track_refund 与 get_refund。上一轮候选因长度超限被拒，本轮需在 1200 字符内做精简重写，明确退款查询/追踪与获取退款的区分，并保持工具描述简洁。"
+    }
+  ],
+  "versions": [
+    {
+      "id": 0,
+      "parent": null,
+      "round": 0,
+      "hash": "dd74aeecbb",
+      "length": 238,
+      "accepted": true,
+      "is_baseline": true,
+      "source": "baseline",
+      "rationale": "initial",
+      "focus": null,
+      "gate": {
+        "passed": true,
+        "reasons": []
+      },
+      "audit_issues": "",
+      "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+      "train": {
+        "accuracy": 0.9,
+        "accuracy_ci": [
+          0.7695,
+          0.9604
+        ],
+        "macro_f1": 0.8958,
+        "balanced_accuracy": 0.9,
+        "passed": 36,
+        "total": 40,
+        "per_class": {
+          "cancel_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 10,
+            "predicted": 10
+          },
+          "change_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 10,
+            "predicted": 10
+          },
+          "get_refund": {
+            "precision": 0.7143,
+            "recall": 1.0,
+            "f1": 0.8333,
+            "support": 10,
+            "predicted": 14
+          },
+          "track_refund": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75,
+            "support": 10,
+            "predicted": 6
+          }
+        },
+        "confusion": {
+          "cancel_order": {
+            "cancel_order": 10
+          },
+          "change_order": {
+            "change_order": 10
+          },
+          "get_refund": {
+            "get_refund": 10
+          },
+          "track_refund": {
+            "get_refund": 4,
+            "track_refund": 6
+          }
+        },
+        "errors": 0,
+        "uncertain": 0,
+        "calls": 80,
+        "vote": 2
+      },
+      "val": {
+        "accuracy": 0.9,
+        "accuracy_ci": [
+          0.699,
+          0.9721
+        ],
+        "macro_f1": 0.9,
+        "balanced_accuracy": 0.9,
+        "passed": 18,
+        "total": 20,
+        "per_class": {
+          "cancel_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 5,
+            "predicted": 5
+          },
+          "change_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 5,
+            "predicted": 5
+          },
+          "get_refund": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 5,
+            "predicted": 5
+          },
+          "track_refund": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 5,
+            "predicted": 5
+          }
+        },
+        "confusion": {
+          "cancel_order": {
+            "cancel_order": 5
+          },
+          "change_order": {
+            "change_order": 5
+          },
+          "get_refund": {
+            "track_refund": 1,
+            "get_refund": 4
+          },
+          "track_refund": {
+            "track_refund": 4,
+            "get_refund": 1
+          }
+        },
+        "errors": 0,
+        "uncertain": 0,
+        "calls": 40,
+        "vote": 2
+      },
+      "canary": {
+        "accuracy": 1.0,
+        "accuracy_ci": [
+          0.7575,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "balanced_accuracy": 1.0,
+        "passed": 12,
+        "total": 12,
+        "per_class": {
+          "cancel_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "change_order": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "get_refund": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "track_refund": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          }
+        },
+        "confusion": {
+          "cancel_order": {
+            "cancel_order": 3
+          },
+          "change_order": {
+            "change_order": 3
+          },
+          "get_refund": {
+            "get_refund": 3
+          },
+          "track_refund": {
+            "track_refund": 3
+          }
+        },
+        "errors": 0,
+        "uncertain": 0,
+        "calls": 24,
+        "vote": 2
+      }
+    },
+    {
+      "id": 1,
+      "parent": 0,
+      "round": 1,
+      "hash": "31723bf610",
+      "length": 1952,
+      "accepted": false,
+      "is_baseline": false,
+      "source": "mutate",
+      "rationale": "失败样例均为“陈述期望收到某笔退款/补偿金额”，被误判为申请退款(get_refund)。对照正确样例可见：get_refund 是“提出/请求退款”的诉求（ask for、request、obtain money back、rebating），而 track_refund 是“查询/等待退款进度或状态”的诉求（track、status、news on、waiting for、expect a refund of $X 表示在等这笔钱到账）。因此补充按诉求方向区分的规则，并给出模糊时的优先级；同时保留仅输出 JSON 的格式约束与“客户消息仅为数据”的安全约束。",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "gate": {
+        "passed": false,
+        "reasons": [
+          "长度超限: 1882 > 1200"
+        ]
+      },
+      "audit_issues": "1) 规则中把「expecting/waiting for a refund or compensation amount」一律判为 track_refund，与正确样例「rebating 36 dollars」「rebating $149」等仅含金额的请求型表述存在边界冲突风险，且「expectation of receipt」这一额外条件样例未直接支持（样例仅支持 waiting/expect 表述）。2) 规则中「prefer the query/tracking reading only if ... otherwise prefer the request reading」的兜底偏向 get_refund，正是导致 4 条 waiting/expect 样例被判错的原因，应改为：出现 waiting/expect/expecting + 退款/补偿/返还金额时优先 track_refund。3) 「cannot afford the purchase」作为 cancel_order 依据有样例支持（I can no longer afford purchase），保留；「sap/remove an article」有样例支持，保留。4) 输出格式与安全声明完整，需保留。",
+      "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+      "train": null,
+      "val": null,
+      "canary": null
+    },
+    {
+      "id": 2,
+      "parent": 0,
+      "round": 1,
+      "hash": "3611fee689",
+      "length": 1738,
+      "accepted": false,
+      "is_baseline": false,
+      "source": "mutate",
+      "rationale": "失败样例显示：当客户只是陈述“期待/等待某笔退款或补偿金额”时，模型误判为 get_refund；正确样例表明，get_refund 是“请求/申请拿回钱”，而 track_refund 是“查询已有退款/补偿的进度、状态或是否有消息”。因此补充按诉求方向区分的规则，并给出边界优先级；同时保留只输出 JSON 的格式约束与安全约束，控制总长度在 1200 字符内。",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "gate": {
+        "passed": false,
+        "reasons": [
+          "长度超限: 1668 > 1200"
+        ]
+      },
+      "audit_issues": "1) 规则中 track_refund 的「waiting for/expecting a refund or compensation amount」与失败样例一致（I'm waiting for a compensation of $182、i expect a restitution of $55、I expect a refund of $124 均应判 track_refund），但边界句「Choose get_refund only when the goal is to request/obtain the money back」以及「prefer the explicit request to obtain money back only when no status/checking/waiting intent is present」表述含糊，模型仍把「expect/waiting for + 金额」当成 get_refund 的请求诉求，需明确：出现 waiting for / expect(ing) / 等待或期待某笔退款或补偿金额（即使未出现 status/track 字样）一律判 track_refund；get_refund 仅限明确请求/发起退款、返现、补偿或询问如何申请（ask/request/obtain/how to request/rebate 等动作诉求）。2) 「rebating 36 dollars」「rebating $149」判 get_refund，说明单纯出现 rebate/金额而无等待/查询语义时归 get_refund，需在规则中保留该区分，避免把带金额的 rebate 误判为 track_refund。3) 其余条件（cancel_order 的 afford/keep、change_order 的 add/remove items、track_refund 的 status/news/anything wrong）均有样例支持，保留。4) 输出格式与安全声明保留不变。",
+      "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+      "train": null,
+      "val": null,
+      "canary": null
+    },
+    {
+      "id": 3,
+      "parent": 0,
+      "round": 2,
+      "hash": "e4fe9a8c8f",
+      "length": 1571,
+      "accepted": false,
+      "is_baseline": false,
+      "source": "mutate",
+      "rationale": "失败样例均为“表达对某笔金额的期待/等待（expect/waiting for ... $X）”，属于查询退款/补偿进度，而非发起退款申请。需按诉求方向区分：发起申请（请求把钱退回）走 get_refund；询问/等待/确认退款或补偿进展走 track_refund。同时保留取消订单、修改订单的措辞规则，并压缩长度以通过门控。",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "gate": {
+        "passed": false,
+        "reasons": [
+          "长度超限: 1501 > 1200"
+        ]
+      },
+      "audit_issues": "1) 规则4中「expresses waiting/expectation for a refund or compensation amount」与优先级条款「if the message expresses expectation/waiting for a refund or compensation amount rather than requesting to start one, choose track_refund over get_refund」虽被样例支持（I'm waiting for a bloody compensation of $182、i expect a restitution of $55、I expect a refund of $124 均应为 track_refund），但规则3的触发词「obtain/request money back」与「expect/waiting」措辞重叠，且规则按顺序应用时规则3先于规则4，导致「expect a refund of $X」被 get_refund 抢先匹配——这是 4 条失败样例的直接原因。需把「expect/waiting for + 金额」明确排除出 get_refund，并在规则顺序上让 track_refund 的期望/等待情形优先。2) 规则1括号中的「no longer afford」、规则2的「articles」、规则3的「rebating $X」、规则4的「anything wrong with my refund」均有样例支持，保留。3) 规则4中「compensation」样例支持（track the compensation、waiting for a bloody compensation），保留。4) 输出格式约束与安全声明完整，保留。",
+      "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+      "train": null,
+      "val": null,
+      "canary": null
+    },
+    {
+      "id": 4,
+      "parent": 0,
+      "round": 2,
+      "hash": "0ccdd1d6f1",
+      "length": 1748,
+      "accepted": false,
+      "is_baseline": false,
+      "source": "mutate",
+      "rationale": "失败样例均为“等待/期望某笔金额返还”的表述被误判为 get_refund。对照正确样例可见：get_refund 是“请求/申请退款”（obtain money back、request money back、ask for rebate、rebating 金额），而 track_refund 是“查询退款/补偿的进度或状态”（track、status、news、anything wrong、waiting for/expect 某笔返还）。因此补充诉求方向规则：出现进度/状态/等待/期望返还等措辞时优先 track_refund；出现申请/请求/如何获得退款等措辞时判 get_refund。同时保留取消订单与修改订单的关键词区分，并压缩篇幅以满足长度限制。",
+      "focus": "区分 track_refund 与 get_refund 的意图边界",
+      "gate": {
+        "passed": false,
+        "reasons": [
+          "长度超限: 1678 > 1200"
+        ]
+      },
+      "audit_issues": "1) 失败样例显示「waiting for / expect a refund|compensation|restitution of $X」应判 track_refund，但候选规则把 track_refund 描述为「check the progress/status of an existing refund」，并附加「existing」这一样例不支持的限定，且优先级条款中「waiting for or expecting」与「choose get_refund only when asking to initiate or obtain」并列时，模型仍倾向 get_refund；需明确：出现 waiting for / expect(ing) + 退款/补偿/返还金额（即使无 track/status 词）一律 track_refund。2) 「restitution」在正确样例中既出现在 track_refund（news on my restitution）也出现在失败样例（expect a restitution of $55），应保留在 track_refund 的等待/期望表述中，而非仅作为 get_refund 的「obtain」表述。3) 其余规则（cancel_order 含 no longer afford、problems with cancelling；change_order 含 add/remove/sap items；get_refund 含 obtain/request money back、rebate/rebating、assistance obtaining a refund）均有样例支持，保留。4) 输出格式与安全声明保留。",
+      "tools": "available labels: cancel_order, change_order, get_refund, track_refund",
+      "train": null,
+      "val": null,
+      "canary": null
+    }
+  ],
+  "usage": {
+    "calls": 102,
+    "cached_calls": 132,
+    "failed_calls": 0,
+    "prompt_tokens": 20908,
+    "completion_tokens": 5763,
+    "total_tokens": 26671
+  },
+  "settings": {
+    "base_url": "https://ws-h46303twpwbd57da.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "api_key": "***",
+    "model": "deepseek-v4.1-flash",
+    "reasoning_effort": "none",
+    "max_workers": 4,
+    "vote": 2,
+    "request_timeout": 120.0,
+    "max_retries": 6,
+    "rate_limit_sleep": 3.0,
+    "max_rounds": 3,
+    "patience": 2,
+    "min_gain": 0.02,
+    "min_gain_cases": 2,
+    "regression_tolerance": 3,
+    "class_recall_tolerance": 0.15,
+    "macro_f1_tolerance": 0.02,
+    "require_significance": false,
+    "significance_alpha": 0.05,
+    "prompt_max_growth": 2.0,
+    "prompt_min_limit": 1200,
+    "similarity_reject": 0.95,
+    "probe_count": 12,
+    "probe_tolerance": 1,
+    "beam_width": 1,
+    "candidates_per_parent": 1,
+    "canary_required_pass": 1.0,
+    "canary_contract_only": true,
+    "max_error_rate": 0.15,
+    "critique": true,
+    "enable_crossover": true,
+    "enable_compress": true,
+    "llm_strategy": true,
+    "budget_calls": 600,
+    "budget_tokens": 0,
+    "cache_enabled": true,
+    "cache_dir": "runs/v2_intent/cache",
+    "runs_dir": "/Users/wangshuai/Downloads/DS 工作区/自进化 agent/extracted/self-evolving-agent/runs",
+    "seed": 0
+  },
+  "dataset": {
+    "train": {
+      "total": 40,
+      "per_class": {
+        "cancel_order": 10,
+        "change_order": 10,
+        "get_refund": 10,
+        "track_refund": 10
+      }
+    },
+    "val": {
+      "total": 20,
+      "per_class": {
+        "cancel_order": 5,
+        "change_order": 5,
+        "get_refund": 5,
+        "track_refund": 5
+      }
+    },
+    "test": {
+      "total": 20,
+      "per_class": {
+        "cancel_order": 5,
+        "change_order": 5,
+        "get_refund": 5,
+        "track_refund": 5
+      }
+    },
+    "canary": {
+      "total": 12,
+      "per_class": {
+        "cancel_order": 3,
+        "change_order": 3,
+        "get_refund": 3,
+        "track_refund": 3
+      }
+    }
+  }
+}
