@@ -30,13 +30,6 @@
 | [toolflow_bigtest_baseline.json](toolflow_bigtest_baseline.json) | toolflow 初始 prompt，22/54 = 40.7% |
 | [toolflow_bigtest_final.json](toolflow_bigtest_final.json) | toolflow 进化后，49/54 = 90.7% |
 
-## DSPy GEPA 对照
-
-| 文件 | 内容 |
-|---|---|
-| [gepa_intent.json](gepa_intent.json) / [gepa_intent_instruction.txt](gepa_intent_instruction.txt) | GEPA on intent：95% → 100%，387 次调用 |
-| [gepa_dialogue.json](gepa_dialogue.json) / [gepa_dialogue_instruction.txt](gepa_dialogue_instruction.txt) | GEPA on dialogue：50% → 33.3%（标签集合退化） |
-
 ## 总览图
 
 `docs/overview.png`：四任务提升、多种子稳定性与消融对照。

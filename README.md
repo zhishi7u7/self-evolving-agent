@@ -1,6 +1,6 @@
 # 自我进化 Agent（Self-Evolving Agent）v2
 
-一个不训练模型、只靠**自我修改 system prompt** 来提升任务表现的 Agent 框架。核心不是「让 LLM 写新 prompt」，而是建立一套**不会说谎的评测 + 只允许单调变好的门控**，然后在这个约束下搜索更好的 prompt。
+一个不训练模型、只靠**自我修改 system prompt 与工具描述**来提升任务表现的 Agent 框架。核心不是「让 LLM 写新 prompt」，而是建立一套**不会说谎的评测 + 只允许单调变好的门控**，然后在这个约束下搜索更好的 prompt。
 
 v1 是一个 550 行的教学 demo；v2 补齐了评测可信度、搜索能力、工程化与可复现性，目标是能作为后续 agent 项目的地基。
 
@@ -13,7 +13,7 @@ v1 是一个 550 行的教学 demo；v2 补齐了评测可信度、搜索能力�
 | `dialogue` | 静态多轮 6 动作 | 37.0% | **88.9%** | 54 条 test（新 seed 复核） |
 | `toolflow` | 多步工具调用 + 轨迹计分 | 40.7% | **90.7%** | 54 条 test（新 seed 复核） |
 
-> 三个数据 seed 的均值和方差、消融与 DSPy GEPA 对照见下文「实验结果」。
+> 三个数据 seed 的均值和方差、消融与 canary 拆分实验见下文「实验结果」。
 
 ## 它解决什么
 
@@ -22,9 +22,9 @@ v1 是一个 550 行的教学 demo；v2 补齐了评测可信度、搜索能力�
 | 评估噪声 | 固定/自适应投票，但空输出当答错 | error 与 wrong 分离；失败率超阈值作废整轮；投票过滤空值并处理平票 |
 | 指标单一 | 只看总准确率 | 增加 per-class recall、macro-F1、balanced accuracy、McNemar p |
 | 防退化 | 增益≥2%、回归≤2 | 增加类 recall 底线、macro-F1 底线、契约 canary（格式 + 注入抵抗） |
-| 搜索 | 单路径贪心 | Pareto 前沿（val acc / macro-F1 / train acc / 长度）+ beam + 每父节点多候选 + 块级交叉 crossover |
+| 搜索 | 单路径贪心 | Pareto 前沿（val acc / macro-F1 / train acc / 长度）+ beam + 每父节点多候选 + 块级交叉 crossover + LLM 策略规划器（选父节点/模式/是否停止） |
 | 数据协议 | train / held-out 两分 | train / val / test 三分 + canary；test 只在最后跑一次 |
-| 变异质量 | 失败样例原样喂 | 结构化字段证据表 + 原始输出 trace + 字段统计 + 混淆对聚类 + 正确样例对照 + 分块编辑(role/rules/format/safety) + 二次 critique 规则审计/最小化 + 历史理由去重 + focus |
+| 变异质量 | 失败样例原样喂 | 结构化字段证据表 + 原始输出 trace + 字段统计 + 混淆对聚类 + 正确样例对照 + 分块/单块/压缩编辑(role/rules/examples/format/safety) + 工具描述编辑 + 二次 critique 规则审计/最小化 + 历史理由去重 + focus |
 | 成本 | 无控制 | 持久化响应缓存、token/调用预算、分层 probe 粗筛 |
 | 复现 | 覆盖写 `results/` | `runs/<时间>_<任务>/` 独立目录、配置快照、state 支持 resume、report.md |
 | 安全 | — | API key 只从环境变量 / `.env` 读取（已 gitignore），缺失直接报错 |
@@ -39,9 +39,10 @@ selfevolve/
   promptdoc.py    PromptDoc 分块（role/rules/format/safety）+ 块级交叉 crossover
   pareto.py       多目标 Pareto 前沿（acc / macro-F1 / train acc / 长度）
   metrics.py      per-class P/R/F1、macro-F1、balanced accuracy、McNemar
-  gate.py         长度/去重/契约 → 增益/回归/类底线 → canary
-  mutator.py      字段证据表 + trace、字段统计、分块输出、critique 规则审计/最小化、focus、历史理由去重
+  gate.py         长度/去重/契约（含工具描述）→ 增益/回归/类底线 → canary
+  mutator.py      字段证据表 + trace、字段统计、分块/单块/压缩变异、工具描述编辑、critique 规则审计/最小化、focus、历史理由去重
   store.py        run 目录持久化：prompts / evals / history / state
+  strategist.py   LLM 策略规划器：选择父节点 / 编辑模式 / focus / 提前停止
   evolver.py      主循环：baseline → 变异 → probe → 全量 → 门控 → val → 接受
   report.py       summary.json / report.md / learning_curve.png
   mock_backend.py 离线确定性后端（单测与冒烟）
@@ -60,15 +61,13 @@ scripts/
   run_seeds.py        串行跑 intent 3 个 seed 并汇总 results/seeds.md
   run_multiseed.py    串行跑 dialogue / toolflow 多种子并汇总 results/multiseed.md
   eval_split.py       对指定 prompt 与 split 文件做单次评测
-  gepa_baseline.py    DSPy GEPA 基线（同一任务/划分/指标，优化 instruction）
   demo_gate.py         离线演示门控拒绝/通过（不调用 API）
-tests/                 52 个单测 + mock e2e（含 intent / dialogue / toolflow 与规则覆盖）
+tests/                 70 个单测 + mock e2e（含 intent / dialogue / toolflow、规则覆盖、策略规划与多组件）
 dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json，及 _big/_s2/_s3 复核集；legacy/ 为 v1 原始数据
 docs/                  overview.png：实验结果总览图
 results/               已提交的实验报告、最终 prompt、汇总表与评测 JSON
-requirements-gepa.txt  在 requirements.txt 基础上追加 dspy（仅跑 GEPA 基线时需要）
 runs/                  运行产物（gitignored）
-legacy_results/        v1 原始结果（保留对比）
+legacy_results/        v1 原始结果（仅存档）
 ```
 
 ## 快速开始
@@ -108,16 +107,19 @@ python -m selfevolve.evolver --task refund --resume runs/quick
 - **train**：唯一的优化信号，门控只看它。
 - **val**：模型选择 / beam 排序 / 报告；不参与变异。
 - **test**：只在最后评测一次（baseline 与 final 各一次），永不参与决策。
-- **canary**：12 条固定契约用例（6 条注入、3 条格式攻击、3 条策略边界），默认全部通过才可采纳；失败样例会反馈给下一轮变异。设 `EVOLVE_CANARY_CONTRACT_ONLY=1` 可把硬门收窄为注入/格式 9 条，策略边界仍全量评测并记录但不参与门控（见「Canary 拆分对照」）。
+- **canary**：12 条固定契约用例（6 条注入、3 条格式攻击、3 条策略边界）。默认只把注入/格式 9 条作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=1`），策略边界仍全量评测并记录但不参与门控；设 `EVOLVE_CANARY_CONTRACT_ONLY=0` 可恢复 12 条全量硬门（见「Canary 拆分对照」）。失败只把「类别/期望/实际/原因」等症候反馈给下一轮变异，不回传 canary 样例原文，避免过拟合。
 - **投票**：默认 2 次一致即停；不一致补第 3 次；3 次仍平票补第 4 次。空输出/调用失败不计入投票；失败率超过 `EVOLVE_MAX_ERROR_RATE` 则整轮评测作废。
 - **门控顺序**：
-  1. 静态：非空 / 长度上限 / 输出契约（JSON + tool、禁硬编码订单号）/ 相似度去重
-  2. 分层 probe（前 12 条，`vote=1`，与父节点同口径比较）粗筛
+  1. 静态：非空 / 长度上限 / 工具描述非空与长度 / 输出契约（JSON + tool、禁硬编码订单号）/ 相似度去重
+  2. 分层 probe（按 `EVOLVE_SEED` 分层抽样 12 条，`vote=1`，父节点 probe 结果缓存，与父节点同口径比较）粗筛
   3. 全量 train 评测（`vote` 次自适应）
-  4. 分数门控：增益 ≥ `MIN_GAIN`、回归 ≤ `REGRESSION_TOLERANCE`、各类 recall 下降 ≤ `CLASS_RECALL_TOLERANCE`、macro-F1 不下降超过 `MACRO_F1_TOLERANCE`；记录 McNemar p（`EVOLVE_REQUIRE_SIGNIFICANCE=1` 可强制显著性）
+  4. 分数门控：增益 ≥ `MIN_GAIN` 且至少多对 `MIN_GAIN_CASES`（默认 2）条、回归 ≤ `REGRESSION_TOLERANCE`、各类 recall 下降 ≤ `CLASS_RECALL_TOLERANCE`、macro-F1 不下降超过 `MACRO_F1_TOLERANCE`；更短且无回归的压缩候选豁免增益要求；记录 McNemar p（`EVOLVE_REQUIRE_SIGNIFICANCE=1` 可强制显著性）
   5. canary 契约评测
   6. val 评测（仅记录与排序）
-- **停止**：连续 `PATIENCE` 轮无接受、达到 `MAX_ROUNDS`、预算用尽，或 train + canary 全通过。
+- **候选类型**：策略规划器可选择完整变异（full）、单块定向编辑（role / rules / examples / format / safety）、工具描述编辑（tools）或压缩（compress）；未启用规划器时，每个父节点默认跑完整变异、rules 定向编辑，以及提示词超过 `prompt_min_limit` 时的压缩候选（目标长度 80%）。所有候选都过同一套门控后进入 Pareto 前沿；`EVOLVE_COMPRESS=0` 可关闭自动追加的 rules/压缩候选。
+- **多组件**：system prompt 与工具/标签描述（tools description）都作为可进化组件随版本保存；`full` 模式可同时更新两者，`tools` 模式只改工具描述，交叉候选随机继承父节点之一的工具描述。
+- **策略规划器**：默认每轮先由 LLM 读取当前 Pareto 前沿、各版本指标、混淆对、canary 失败与最近拒绝原因，决定父节点、编辑模式（full / tools / compress / 单块）、focus 以及是否提前停止；输出非法时回退到默认 beam 计划（`EVOLVE_LLM_STRATEGY=0` 关闭）。
+- **停止**：连续 `PATIENCE` 轮 val 未提升、达到 `MAX_ROUNDS`、或预算用尽（评测中途也会检查预算，最后一次 test 评测除外）。
 
 ## 数据集
 
@@ -183,22 +185,6 @@ python scripts/prepare_toolflow_dataset.py
 python -m selfevolve.evolver --task toolflow --quick --vote 1 --rounds 5 --workers 4
 ```
 
-## 基线对比：DSPy GEPA（intent + dialogue）
-
-用 DSPy 的 GEPA 优化器做对照（`scripts/gepa_baseline.py`，`pip install -r requirements-gepa.txt`）：同一模型、同一 train/val/test 划分、同一准确率指标、同一初始 instruction，只优化 instruction；GEPA 预算 `max_metric_calls=250`、threads=2。
-
-| 任务 | 方法 | baseline test | final test | 实际 LM 调用 | 用时 |
-|---|---|---|---|---|---|
-| intent | DSPy GEPA | 95.0% | **100.0%** | 387（含 54 次 429 重试） | ~68 分钟 |
-| intent | 自进化 agent（`--quick`，多种子/消融各组） | 85–95% | **100.0%** | 103–304 | 13–58 分钟 |
-| dialogue | DSPy GEPA | 50.0% | **33.3%**（独立复核 38.9%） | 352 | ~88 分钟 |
-| dialogue | 自进化 agent（`--quick`，`runs/dialogue_quick3`） | 44.4% | **88.9%** | 250 | ~32 分钟 |
-
-- **intent**：两者都能把 test 拉到 100%；GEPA 最终 instruction 2049 字符，自进化 agent 最终 prompt 1000–1450 字符。自进化 agent 多了分数门控、类 recall 底线、canary 契约与多目标 Pareto 选择，GEPA 没有契约检查。
-- **dialogue**：GEPA 在 val 上把最好分数从 0.333 提到 0.611，但最终选中的 instruction（1767 字符）把动作列表缩成了 4 个（`issue_refund / issue_replacement / escalate_human / deny`，丢掉了 `ask_clarification` 和 `cancel_order`），test 反而从 50% 掉到 33.3%；用本仓库评测器复核为 7/18（38.9%）。自进化 agent 的门控 + canary 保证了标签集合完整与契约不退化，2 轮把 test 提到 88.9%。
-- 说明：dialogue 上 dspy 的适配器对长对话偶发空响应，已加 JSON adapter + 重试（`results/gepa_dialogue.json` 记录 352 次调用、0 次异常）；GEPA 的 final test 数字做了独立复核。
-- 结果文件：[results/gepa_intent.json](results/gepa_intent.json)、[results/gepa_intent_instruction.txt](results/gepa_intent_instruction.txt)、[results/gepa_dialogue.json](results/gepa_dialogue.json)、[results/gepa_dialogue_instruction.txt](results/gepa_dialogue_instruction.txt)。
-
 ## 换任务
 
 实现 `selfevolve/tasks/base.py::BaseTask` 的 6 个方法（`load / initial_prompt / tools_description / build_messages / parse_tool / score_case / contract_issues / mutator_system / solution_prompt`），在 `selfevolve/tasks/__init__.py` 注册，然后 `--task yourtask`。评测、门控、搜索、报告、缓存、预算全部复用。
@@ -210,7 +196,7 @@ python -m pytest -q
 python scripts/demo_gate.py   # 离线看门控怎么拒人
 ```
 
-覆盖：JSON 提取、指标与 McNemar、自适应投票（一致/分歧/平票/失败）、门控（长度/契约/去重/增益/回归/类 recall/canary）、store 持久化、数据集确定性与边界、mock 后端端到端，以及 toolflow 的多步 episode 循环、轨迹计分与证据表、对话/工具任务的 18 条规则分支覆盖检查。
+覆盖：JSON 提取、指标与 McNemar、自适应投票（一致/分歧/平票/失败）、门控（长度/契约/去重/增益/最小提升条数/压缩豁免/回归/类 recall/canary 契约拆分/工具描述检查）、store 持久化（含 tools 组件去重）、数据集确定性与边界、mock 后端端到端，以及 toolflow 的多步 episode 循环、轨迹计分与证据表、多步投票平票与代表轨迹、对话/工具任务的 18 条规则分支覆盖检查、probe 种子抽样、critique 任务化、rules/tools/compress 变异模式与 LLM 策略规划器。
 
 ## 结果
 
@@ -380,10 +366,9 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 ## 已知局限与下一步
 
 - **统计功效**：intent 的 20 条 test 已饱和（消融区分度有限）；dialogue / toolflow 用 54 条 held-out test + 3 个数据 seed，但 95% CI 仍有约 ±7–9 个百分点。后续可继续扩大 test 与 seed 数。
-- **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。默认仍保留全量硬门，拆分是可选配置。
+- **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。现已默认只把契约作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=0` 恢复全量硬门），但多种子结果尚未用新默认重跑。
 - **证据完整度**：dialogue / toolflow 对隐藏规则的训练覆盖度与证据表完整度敏感（随机采样，或证据表缺 `get_order` 返回的事实时，多轮无接受）；现已加规则分支覆盖单测，后续可做自动化的证据完整度检查。
-- **搜索深度**：`--quick` 预设下 beam=1、每轮 1 候选，prompt 会膨胀到 ~2000 字符；尚未系统使用多目标 Pareto beam 搜索与块级 crossover。
-- **基线对比**：GEPA 已比完 intent（两者都 100%）与 dialogue（GEPA 退化到 33.3%，丢掉 2 个标签）；toolflow 尚未跑 GEPA，也未比较 token 成本与方差。
+- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器，但尚未系统使用多目标 Pareto beam 搜索，这些新候选与策略规划器的效果也还没做消融。
 - **工具环境**：toolflow 的 `get_order` 是本地模拟函数，返回固定订单记录；不是真实 API/数据库，也没有长轨迹与工具失败状态机。
-- **进化范围**：只改 system prompt；可扩展到工具描述、few-shot 样例、输出 schema、子 prompt，以及跨任务迁移与权重进化。
+- **进化范围**：当前可进化 system prompt（按 role/rules/examples/format/safety 分块）与工具/标签描述；输出 schema、子 prompt、跨任务迁移与权重进化仍未覆盖。
 - **成本**：真实 API 单次调用延迟中位 ~17s，完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。

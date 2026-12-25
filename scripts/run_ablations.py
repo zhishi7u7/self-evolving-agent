@@ -17,6 +17,7 @@ ABLATIONS = {
     "no_score_gate": {
         "env": {
             "EVOLVE_MIN_GAIN": "-1",
+            "EVOLVE_MIN_GAIN_CASES": "0",
             "EVOLVE_REGRESSION_TOLERANCE": "999",
             "EVOLVE_CLASS_RECALL_TOLERANCE": "1.0",
             "EVOLVE_MACRO_F1_TOLERANCE": "1.0",

@@ -21,7 +21,7 @@ class FakeStore:
     def __init__(self, prompts=()):
         self.prompts = list(prompts)
 
-    def seen_before(self, prompt, threshold):
+    def seen_before(self, prompt, threshold, tools=""):
         return any(prompt == p for p in self.prompts)
 
 

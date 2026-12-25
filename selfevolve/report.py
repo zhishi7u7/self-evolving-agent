@@ -111,21 +111,51 @@ def render_report(summary: dict, versions: list[dict], settings_snapshot: dict,
 
     lines.append("## 版本演进")
     lines.append("")
-    lines.append("| id | round | parent | source | accepted | train | val | canary | len | rationale |")
-    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    lines.append("| id | round | parent | source | accepted | train | val | canary | len | audit | rationale |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
     for v in versions:
         train = (v.get("train") or {}).get("accuracy")
         val = (v.get("val") or {}).get("accuracy")
         canary = (v.get("canary") or {}).get("accuracy")
         rat = (v.get("rationale") or "").replace("|", "/").replace("\n", " ")[:80]
+        audit = (v.get("audit_issues") or "").replace("|", "/").replace("\n", " ")[:60]
         lines.append(
             f"| {v.get('id')} | {v.get('round')} | {v.get('parent')} | {v.get('source', '')} | "
             f"{'✅' if v.get('accepted') else '❌'} | {_pct(train)} | {_pct(val)} | "
-            f"{_pct(canary)} | {v.get('length')} | {rat} |"
+            f"{_pct(canary)} | {v.get('length')} | {audit} | {rat} |"
         )
     lines.append("")
     if summary.get("pareto_front") is not None:
         lines.append(f"Pareto 前沿（val acc / val macro-F1 / train acc / 长度）: `{summary['pareto_front']}`")
+        lines.append("")
+    source_stats: dict[str, dict] = {}
+    for v in versions:
+        src = v.get("source") or "mutate"
+        d = source_stats.setdefault(src, {"accepted": 0, "total": 0})
+        d["total"] += 1
+        d["accepted"] += int(bool(v.get("accepted")))
+    if source_stats:
+        lines.append(
+            "候选来源: "
+            + " | ".join(
+                f"{name} {d['accepted']}/{d['total']} 接受"
+                for name, d in sorted(source_stats.items())
+            )
+        )
+        lines.append("")
+    strategies = summary.get("strategies") or []
+    if strategies:
+        lines.append("## 策略规划器决策")
+        lines.append("")
+        lines.append("| round | parent | mode | focus | stop | reason |")
+        lines.append("|---|---|---|---|---|---|")
+        for st in strategies:
+            reason = str(st.get("reason") or "").replace("|", "/").replace("\n", " ")[:80]
+            focus = str(st.get("focus") or "").replace("|", "/")[:40]
+            lines.append(
+                f"| {st.get('round')} | {st.get('parent_id')} | {st.get('mode')} | "
+                f"{focus} | {st.get('stop')} | {reason} |"
+            )
         lines.append("")
     lines.append("![learning curve](learning_curve.png)")
     lines.append("")
@@ -134,6 +164,13 @@ def render_report(summary: dict, versions: list[dict], settings_snapshot: dict,
     lines.append("")
     lines.append("```text")
     lines.append(summary.get("best_prompt", ""))
+    lines.append("```")
+    lines.append("")
+
+    lines.append("## 最终工具描述")
+    lines.append("")
+    lines.append("```text")
+    lines.append(summary.get("best_tools", ""))
     lines.append("```")
     lines.append("")
 

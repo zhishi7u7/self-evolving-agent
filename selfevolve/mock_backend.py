@@ -26,6 +26,11 @@ class MockBackend:
         self.usage.record_call(10, 10)
         system = messages[0]["content"] if messages else ""
         user = messages[-1]["content"] if messages else ""
+        if "进化策略规划器" in system:
+            return json.dumps(
+                {"parent_id": 0, "mode": "full", "focus": None, "stop": False, "reason": "mock: 常规变异"},
+                ensure_ascii=False,
+            )
         if "prompt 优化专家" in system:
             return json.dumps(
                 {"rationale": "mock: 归纳出完整分流规则", "prompt": self.solution_prompt},
@@ -85,6 +90,11 @@ class MockIntentBackend:
         self.usage.record_call(10, 10)
         system = messages[0]["content"] if messages else ""
         user = messages[-1]["content"] if messages else ""
+        if "进化策略规划器" in system:
+            return json.dumps(
+                {"parent_id": 0, "mode": "full", "focus": None, "stop": False, "reason": "mock: 常规变异"},
+                ensure_ascii=False,
+            )
         if "prompt 优化专家" in system:
             return json.dumps(
                 {"rationale": "mock: 归纳出意图区分规则",

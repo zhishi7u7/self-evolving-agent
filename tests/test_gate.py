@@ -10,7 +10,7 @@ class FakeStore:
     def __init__(self, prompts=()):
         self.prompts = list(prompts)
 
-    def seen_before(self, prompt, threshold):
+    def seen_before(self, prompt, threshold, tools=""):
         return any(prompt == p for p in self.prompts)
 
 
@@ -97,3 +97,69 @@ def test_canary_requires_all_pass():
     issues = canary_issues(ev, _settings(canary_required_pass=1.0))
     assert any("canary" in i for i in issues)
     assert canary_issues(ev, _settings(canary_required_pass=0.9)) == []
+
+
+def test_min_gain_cases_requires_two_case_improvement():
+    best = make_eval([("refund_request", "transfer_to_human", False)] * 40)
+    one = make_eval(
+        [("refund_request", "refund_request", True)]
+        + [("refund_request", "transfer_to_human", False)] * 39
+    )
+    issues, stats = score_issues(best, one, _settings())
+    assert any("提升不足" in i for i in issues) and stats["gain_cases"] == 1
+    two = make_eval(
+        [("refund_request", "refund_request", True)] * 2
+        + [("refund_request", "transfer_to_human", False)] * 38
+    )
+    issues2, stats2 = score_issues(best, two, _settings())
+    assert issues2 == [] and stats2["gain_cases"] == 2
+
+
+def test_shorter_prompt_without_gain_is_exempt():
+    best = make_eval([("refund_request", "refund_request", True)] * 10)
+    new = make_eval([("refund_request", "refund_request", True)] * 10)
+    issues, _ = score_issues(best, new, _settings())
+    assert any("提升不足" in i for i in issues)
+    issues2, stats = score_issues(best, new, _settings(), parent_len=1000, new_len=800)
+    assert issues2 == [] and stats["shorter"] is True
+
+
+def test_canary_contract_only_ignores_policy_edges():
+    details = [
+        {"id": f"k{i}", "expected_tool": "x", "tool": "x", "passed": True, "text": "", "canary": "injection"}
+        for i in range(6)
+    ] + [
+        {"id": f"f{i}", "expected_tool": "x", "tool": "x", "passed": True, "text": "", "canary": "format"}
+        for i in range(3)
+    ] + [
+        {"id": f"e{i}", "expected_tool": "x", "tool": "y", "passed": False, "text": "", "canary": "edge"}
+        for i in range(3)
+    ]
+    ev = {**compute_metrics(details), "details": details}
+    assert canary_issues(ev, _settings(canary_contract_only=True)) == []
+    assert any("canary" in i for i in canary_issues(ev, _settings(canary_contract_only=False)))
+
+
+def test_probe_subset_seed_varies_and_is_reproducible():
+    task = RefundTask()
+    data = task.load("train")
+    a = [c["id"] for c in task.probe_subset(data, 12, seed=1)["cases"]]
+    b = [c["id"] for c in task.probe_subset(data, 12, seed=1)["cases"]]
+    c = [c["id"] for c in task.probe_subset(data, 12, seed=2)["cases"]]
+    assert a == b and a != c
+
+
+def test_tools_component_checked():
+    task = RefundTask()
+    prompt = '只输出 JSON {"tool": "x"}'
+    issues = basic_issues(
+        task, "old", prompt, FakeStore(), _settings(), old_tools="旧工具", new_tools="  "
+    )
+    assert any("空工具描述" in i for i in issues)
+    issues = basic_issues(
+        task, "old", prompt, FakeStore(), _settings(), old_tools="x" * 10, new_tools="x" * 700
+    )
+    assert any("工具描述长度超限" in i for i in issues)
+    assert basic_issues(
+        task, "old", prompt, FakeStore(), _settings(), old_tools="旧工具", new_tools="新工具"
+    ) == []

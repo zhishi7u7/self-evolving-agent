@@ -187,3 +187,41 @@ def test_episode_no_order_id_asks_clarification_directly():
     assert d["passed"] is True
     assert d["trajectory"] == ["ask_clarification"]
     assert d["calls"] == 1
+
+
+def test_episode_vote_tie_breaks_with_fourth_call():
+    task = ToolflowTask()
+    case = _refund_case(task)
+    backend = ScriptedBackend([
+        json.dumps({"tool": "issue_refund", "args": {}}),
+        json.dumps({"tool": "deny", "args": {}}),
+        json.dumps({"tool": "escalate_human", "args": {}}),
+        json.dumps({"tool": "issue_refund", "args": {}}),
+    ])
+    settings = Settings()
+    settings.vote = 2
+    settings.max_workers = 1
+    res = evaluate(task, backend, "p", {"cases": [case]}, settings, split="test")
+    d = res["details"][0]
+    assert d["tool"] == "issue_refund"
+    assert d["calls"] == 4
+
+
+def test_episode_vote_prefers_clean_trajectory():
+    task = ToolflowTask()
+    case = _refund_case(task)
+    oid = case["meta"]["order"]["order_id"]
+    backend = ScriptedBackend([
+        json.dumps({"tool": "get_order", "args": {"order_id": "A-00000"}}),
+        json.dumps({"tool": "issue_refund", "args": {"order_id": oid}}),
+        json.dumps({"tool": "get_order", "args": {"order_id": oid}}),
+        json.dumps({"tool": "issue_refund", "args": {"order_id": oid}}),
+    ])
+    settings = Settings()
+    settings.vote = 2
+    settings.max_workers = 1
+    res = evaluate(task, backend, "p", {"cases": [case]}, settings, split="test")
+    d = res["details"][0]
+    assert d["passed"] is True
+    assert d["trajectory"] == ["get_order", "issue_refund"]
+    assert d["calls"] == 4

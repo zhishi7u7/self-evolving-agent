@@ -33,12 +33,13 @@ class RunStore:
                 encoding="utf-8",
             )
 
-    def seen_before(self, prompt: str, threshold: float) -> bool:
-        h = digest(prompt)
+    def seen_before(self, prompt: str, threshold: float, tools: str = "") -> bool:
+        h = digest(prompt + "\n" + (tools or ""))
         for v in self.versions:
             if v.get("hash") == h:
                 return True
-            if similarity(prompt, v.get("prompt", "")) > threshold:
+            if similarity(prompt, v.get("prompt") or "") > threshold and \
+                    (tools or "") == (v.get("tools") or ""):
                 return True
         return False
 

@@ -19,9 +19,6 @@ def _load_dotenv(path: Path) -> None:
         os.environ.setdefault(key, value)
 
 
-_load_dotenv(ROOT / ".env")
-
-
 @dataclass
 class Settings:
     # --- model backend ---
@@ -41,6 +38,7 @@ class Settings:
     max_rounds: int = 8
     patience: int = 2
     min_gain: float = 0.02
+    min_gain_cases: int = 2
     regression_tolerance: int = 3
     class_recall_tolerance: float = 0.15
     macro_f1_tolerance: float = 0.02
@@ -54,10 +52,12 @@ class Settings:
     beam_width: int = 2
     candidates_per_parent: int = 2
     canary_required_pass: float = 1.0
-    canary_contract_only: bool = False
+    canary_contract_only: bool = True
     max_error_rate: float = 0.15
     critique: bool = True
     enable_crossover: bool = True
+    enable_compress: bool = True
+    llm_strategy: bool = True
 
     # --- budget (0 = unlimited) ---
     budget_calls: int = 0
@@ -71,6 +71,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        _load_dotenv(ROOT / ".env")
         s = cls()
 
         def g(*names: str, default=None):
@@ -98,6 +99,7 @@ class Settings:
         s.max_rounds = int(g("EVOLVE_MAX_ROUNDS", default=s.max_rounds))
         s.patience = int(g("EVOLVE_PATIENCE", default=s.patience))
         s.min_gain = float(g("EVOLVE_MIN_GAIN", default=s.min_gain))
+        s.min_gain_cases = int(g("EVOLVE_MIN_GAIN_CASES", default=s.min_gain_cases))
         s.regression_tolerance = int(g("EVOLVE_REGRESSION_TOLERANCE", default=s.regression_tolerance))
         s.class_recall_tolerance = float(g("EVOLVE_CLASS_RECALL_TOLERANCE", default=s.class_recall_tolerance))
         s.macro_f1_tolerance = float(g("EVOLVE_MACRO_F1_TOLERANCE", default=s.macro_f1_tolerance))
@@ -115,6 +117,8 @@ class Settings:
         s.max_error_rate = float(g("EVOLVE_MAX_ERROR_RATE", default=s.max_error_rate))
         s.critique = gb("EVOLVE_CRITIQUE", s.critique)
         s.enable_crossover = gb("EVOLVE_CROSSOVER", s.enable_crossover)
+        s.enable_compress = gb("EVOLVE_COMPRESS", s.enable_compress)
+        s.llm_strategy = gb("EVOLVE_LLM_STRATEGY", s.llm_strategy)
         s.budget_calls = int(g("EVOLVE_BUDGET_CALLS", default=s.budget_calls))
         s.budget_tokens = int(g("EVOLVE_BUDGET_TOKENS", default=s.budget_tokens))
         s.cache_enabled = gb("EVOLVE_CACHE", s.cache_enabled)

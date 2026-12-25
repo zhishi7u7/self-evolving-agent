@@ -161,6 +161,11 @@ def _decide_episode(task, backend: Backend, prompt: str, tools_desc: str, case: 
         agreed = len(ok) == 2 and ok[0]["tool"] == ok[1]["tool"]
         if not agreed:
             add()
+            counts = Counter(r["tool"] for r in results if r["ok"])
+            if counts:
+                top = counts.most_common(2)
+                if len(top) > 1 and top[0][1] == top[1][1]:
+                    add()
     ok = [r for r in results if r["ok"]]
     if not ok:
         last = results[-1]
@@ -175,7 +180,8 @@ def _decide_episode(task, backend: Backend, prompt: str, tools_desc: str, case: 
     best = max(counts.values())
     tied = [t for t, c in counts.items() if c == best]
     winner = tied[0]
-    rep = next(r for r in ok if r["tool"] == winner)
+    cands = [r for r in ok if r["tool"] == winner]
+    rep = next((r for r in cands if not r.get("bad")), cands[0])
     return {
         **rep,
         "calls": sum(r["calls"] for r in results),
@@ -183,13 +189,28 @@ def _decide_episode(task, backend: Backend, prompt: str, tools_desc: str, case: 
     }
 
 
+def _budget_exhausted(settings, backend: Backend) -> bool:
+    usage = getattr(backend, "usage", None)
+    if usage is None:
+        return False
+    u = usage.snapshot()
+    if settings.budget_calls and u["calls"] >= settings.budget_calls:
+        return True
+    if settings.budget_tokens and u["total_tokens"] >= settings.budget_tokens:
+        return True
+    return False
+
+
 def evaluate(task, backend: Backend, prompt: str, data: dict, settings, vote: int | None = None,
-             split: str = "") -> dict:
+             split: str = "", tools_desc: str | None = None) -> dict:
     votes = settings.vote if vote is None else vote
-    tools_desc = task.tools_description(data)
+    tools_desc = task.tools_description(data) if tools_desc is None else tools_desc
     multi_step = bool(getattr(task, "multi_step", False))
 
     def run(case: dict) -> dict:
+        # final test runs once at the end: let it finish even if the budget is already spent
+        if split != "test" and _budget_exhausted(settings, backend):
+            raise EvaluationError("预算用尽")
         if multi_step:
             dec = _decide_episode(task, backend, prompt, tools_desc, case, votes)
             d = task.score_episode(case, dec)

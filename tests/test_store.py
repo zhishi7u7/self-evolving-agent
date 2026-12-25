@@ -25,3 +25,10 @@ def test_seen_before_exact_and_similar(tmp_path):
     store.record(_entry(0, "你是客服助手，只输出 JSON"))
     assert store.seen_before("你是客服助手，只输出 JSON", 0.95) is True
     assert store.seen_before("完全不同的提示词", 0.95) is False
+
+
+def test_seen_before_distinguishes_tools_component(tmp_path):
+    store = RunStore(tmp_path / "run", "refund", {})
+    store.record({"id": 0, "prompt": "同一提示词", "tools": "旧工具描述", "hash": "h0"})
+    assert store.seen_before("同一提示词", 0.95, "旧工具描述") is True
+    assert store.seen_before("同一提示词", 0.95, "新工具描述") is False

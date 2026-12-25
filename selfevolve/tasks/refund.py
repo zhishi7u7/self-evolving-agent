@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import random
 import re
 from pathlib import Path
 
@@ -216,6 +217,7 @@ class RefundTask(BaseTask):
             "tool": tool,
             "expected_tool": exp["tool"],
             "boundary": bool((case.get("meta") or {}).get("boundary")),
+            "canary": (case.get("meta") or {}).get("canary", ""),
             "expected": f"{exp['tool']}/{exp_key}",
             "key_param": key,
             "reason": reason,
@@ -248,11 +250,15 @@ class RefundTask(BaseTask):
         f = parse_fields(detail.get("text", ""))
         return f"{f['shipped']} | {f['days']} | {f['amount']} | {f['member']} | {f['reason']}"
 
-    def probe_subset(self, data: dict, n: int) -> dict:
+    def probe_subset(self, data: dict, n: int, seed: int | None = None) -> dict:
         """Boundary cases first, then a stratified fill: keeps thresholds visible in small subsets."""
         cases = data["cases"]
         boundary = [c for c in cases if (c.get("meta") or {}).get("boundary")]
         rest = [c for c in cases if not (c.get("meta") or {}).get("boundary")]
+        if seed is not None:
+            rng = random.Random(seed)
+            rng.shuffle(boundary)
+            rng.shuffle(rest)
         picked: list[dict] = boundary[:n]
         by_label: dict[str, list[dict]] = {}
         for c in rest:

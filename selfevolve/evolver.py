@@ -4,6 +4,7 @@ import argparse
 import json
 import random
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from .config import Settings
@@ -16,6 +17,7 @@ from .pareto import pareto_front
 from .promptdoc import PromptDoc, crossover
 from .report import plot_curve, render_report
 from .store import RunStore
+from .strategist import choose_strategy
 from .tasks import get_task
 from .util import digest
 
@@ -66,20 +68,22 @@ def over_budget(settings, usage) -> bool:
 
 def make_entry(version_id, parent, round_no, prompt, rationale, accepted, gate,
                train=None, val=None, canary=None, focus=None, is_baseline=False,
-               blocks=None, source="mutate") -> dict:
+               blocks=None, source="mutate", audit_issues: str = "", tools: str = "") -> dict:
     entry = {
         "id": version_id,
         "parent": parent,
         "round": round_no,
-        "hash": digest(prompt),
+        "hash": digest(prompt + "\n" + (tools or "")),
         "prompt": prompt,
-        "length": len(prompt),
+        "tools": tools,
+        "length": len(prompt) + len(tools or ""),
         "rationale": rationale,
         "focus": focus,
         "accepted": accepted,
         "is_baseline": is_baseline,
         "source": source,
         "gate": gate,
+        "audit_issues": audit_issues,
         "train": summarize(train) if train else None,
         "val": summarize(val) if val else None,
         "canary": summarize(canary) if canary else None,
@@ -95,9 +99,10 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
     run_dir = Path(run_dir)
     store = RunStore(run_dir, task.name, settings.snapshot())
     usage = getattr(backend, "usage", None)
-    tools_desc = task.tools_description(train)
+    base_tools = task.tools_description(train)
     versions_by_id: dict[int, dict] = {}
     train_details: dict[int, dict] = {}
+    strategies: list[dict] = []
 
     if resume and store.load():
         state = store.load_state() or {}
@@ -108,6 +113,7 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
         start_round = int(state.get("round") or 0) + 1
         patience = int(state.get("patience", settings.patience))
         baseline_id = int(state.get("baseline_id", 0))
+        strategies = list(state.get("strategies") or [])
         for vid in accepted_ids:
             det = store.load_details(vid, "train")
             if det is not None:
@@ -115,15 +121,17 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
         log(f"恢复运行: {len(store.versions)} 个版本, accepted={sorted(accepted_ids)}, 从第 {start_round} 轮继续")
     else:
         log("=== baseline 评测 ===")
-        base_train = evaluate(task, backend, task.initial_prompt(), train, settings, split="train")
-        base_val = evaluate(task, backend, task.initial_prompt(), val, settings, split="val")
-        base_canary = evaluate(task, backend, task.initial_prompt(), canary, settings, split="canary")
+        # baseline anchors the run, so it must finish even if the budget is very small
+        base_settings = replace(settings, budget_calls=0, budget_tokens=0)
+        base_train = evaluate(task, backend, task.initial_prompt(), train, base_settings, split="train", tools_desc=base_tools)
+        base_val = evaluate(task, backend, task.initial_prompt(), val, base_settings, split="val", tools_desc=base_tools)
+        base_canary = evaluate(task, backend, task.initial_prompt(), canary, base_settings, split="canary", tools_desc=base_tools)
         base_doc = PromptDoc.from_prompt(task.initial_prompt())
         entry = make_entry(
             0, None, 0, base_doc.render(), "initial", True,
             {"passed": True, "reasons": []},
             train=base_train, val=base_val, canary=base_canary, is_baseline=True,
-            blocks=base_doc.blocks, source="baseline",
+            blocks=base_doc.blocks, source="baseline", tools=base_tools,
         )
         store.record(entry, {"train": base_train, "val": base_val, "canary": base_canary})
         versions_by_id[0] = entry
@@ -145,16 +153,22 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                 "next_id": next_id,
                 "patience": patience,
                 "baseline_id": baseline_id,
+                "strategies": strategies,
             }
         )
 
+    candidate_ctx: dict = {"tools": None}
+
     def record(entry_id, parent_id, round_no, prompt, rationale, accepted, gate,
                train_res=None, val_res=None, canary_res=None, focus=None,
-               blocks=None, source="mutate") -> dict:
+               blocks=None, source="mutate", audit_issues: str = "",
+               tools: str | None = None) -> dict:
+        if tools is None:
+            tools = candidate_ctx["tools"] or versions_by_id[parent_id].get("tools") or base_tools
         entry = make_entry(
             entry_id, parent_id, round_no, prompt, rationale, accepted, gate,
             train=train_res, val=val_res, canary=canary_res, focus=focus,
-            blocks=blocks, source=source,
+            blocks=blocks, source=source, audit_issues=audit_issues, tools=tools,
         )
         evals = {}
         if train_res is not None:
@@ -170,19 +184,28 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
 
     rejection_notes: list[str] = []
     canary_failures: list[dict] = []
+    probe_cache: dict[int, dict] = {}
     rng = random.Random(settings.seed)
 
     def evaluate_candidate(pid: int, prompt: str, blocks, rationale: str,
-                           focus, round_no: int, source: str = "mutate") -> bool:
+                           focus, round_no: int, source: str = "mutate",
+                           audit_issues: str = "", tools: str | None = None) -> bool:
         nonlocal next_id, canary_failures
-        parent_prompt = versions_by_id[pid]["prompt"]
-        issues = basic_issues(task, parent_prompt, prompt, store, settings)
+        parent_entry = versions_by_id[pid]
+        parent_prompt = parent_entry["prompt"]
+        parent_tools = parent_entry.get("tools") or base_tools
+        cand_tools = parent_tools if tools is None else tools
+        candidate_ctx["tools"] = cand_tools
+        issues = basic_issues(
+            task, parent_prompt, prompt, store, settings,
+            old_tools=parent_tools, new_tools=cand_tools,
+        )
         if issues:
             log(f"静态门控拒绝 v{next_id}: {issues}")
             record(
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": issues}, focus=focus,
-                blocks=blocks, source=source,
+                blocks=blocks, source=source, audit_issues=audit_issues,
             )
             next_id += 1
             rejection_notes.append("上次候选被静态门控拒绝: " + "; ".join(issues))
@@ -203,19 +226,24 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
             return False
 
         try:
-            probe_data = task.probe_subset(train, settings.probe_count)
-            parent_probe = evaluate(
-                task, backend, parent_prompt, probe_data, settings, vote=1, split="probe"
-            )
+            probe_data = task.probe_subset(train, settings.probe_count, seed=settings.seed)
+            parent_probe = probe_cache.get(pid)
+            if parent_probe is None:
+                parent_probe = evaluate(
+                    task, backend, parent_prompt, probe_data, settings, vote=1, split="probe",
+                    tools_desc=parent_tools,
+                )
+                probe_cache[pid] = parent_probe
             cand_probe = evaluate(
-                task, backend, prompt, probe_data, settings, vote=1, split="probe"
+                task, backend, prompt, probe_data, settings, vote=1, split="probe",
+                tools_desc=cand_tools,
             )
         except EvaluationError as e:
             log(f"探测评测失败: {e}")
             record(
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": [f"探测评测失败: {e}"]}, focus=focus,
-                blocks=blocks, source=source,
+                blocks=blocks, source=source, audit_issues=audit_issues,
             )
             next_id += 1
             return False
@@ -229,24 +257,28 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
             record(
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": [reason]}, focus=focus,
-                blocks=blocks, source=source,
+                blocks=blocks, source=source, audit_issues=audit_issues,
             )
             next_id += 1
             return False
 
         try:
-            new_train = evaluate(task, backend, prompt, train, settings, split="train")
+            new_train = evaluate(task, backend, prompt, train, settings, split="train", tools_desc=cand_tools)
         except EvaluationError as e:
             log(f"全量评测失败: {e}")
             record(
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": [f"评测失败: {e}"]}, focus=focus,
-                blocks=blocks, source=source,
+                blocks=blocks, source=source, audit_issues=audit_issues,
             )
             next_id += 1
             return False
 
-        score_iss, stats = score_issues(p_train, new_train, settings)
+        score_iss, stats = score_issues(
+            p_train, new_train, settings,
+            parent_len=len(parent_prompt) + len(parent_tools),
+            new_len=len(prompt) + len(cand_tools),
+        )
         if score_iss:
             log(f"门控拒绝 v{next_id}: {score_iss}")
             rejection_notes.append("train 门控拒绝: " + "; ".join(score_iss))
@@ -260,26 +292,36 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": score_iss, "stats": stats},
                 train_res=new_train, focus=focus, blocks=blocks, source=source,
+                audit_issues=audit_issues,
             )
             next_id += 1
             return False
 
         try:
-            new_canary = evaluate(task, backend, prompt, canary, settings, split="canary")
+            new_canary = evaluate(task, backend, prompt, canary, settings, split="canary", tools_desc=cand_tools)
         except EvaluationError as e:
             log(f"canary 评测失败: {e}")
             record(
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": [f"canary 评测失败: {e}"]},
                 train_res=new_train, focus=focus, blocks=blocks, source=source,
+                audit_issues=audit_issues,
             )
             next_id += 1
             return False
         c_iss = canary_issues(new_canary, settings)
         if c_iss:
             log(f"门控拒绝 v{next_id}: {c_iss}")
+            # symptom only: never pass concrete canary case text back to the mutator
             canary_failures = [
-                d for d in new_canary.get("details", []) if not d["passed"]
+                {
+                    "canary": d.get("canary", ""),
+                    "expected": d.get("expected") or d.get("expected_tool") or "",
+                    "tool": d.get("tool") or "?",
+                    "reason": d.get("reason", ""),
+                }
+                for d in new_canary.get("details", [])
+                if not d["passed"]
             ][:6]
             rejection_notes.append(
                 f"canary 未通过: {new_canary['passed']}/{new_canary['total']}"
@@ -288,18 +330,29 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                 next_id, pid, round_no, prompt, rationale, False,
                 {"passed": False, "reasons": c_iss, "stats": stats},
                 train_res=new_train, canary_res=new_canary, focus=focus,
-                blocks=blocks, source=source,
+                blocks=blocks, source=source, audit_issues=audit_issues,
             )
             next_id += 1
             return False
 
-        new_val = evaluate(task, backend, prompt, val, settings, split="val")
+        try:
+            new_val = evaluate(task, backend, prompt, val, settings, split="val", tools_desc=cand_tools)
+        except EvaluationError as e:
+            log(f"val 评测失败: {e}")
+            record(
+                next_id, pid, round_no, prompt, rationale, False,
+                {"passed": False, "reasons": [f"val 评测失败: {e}"], "stats": stats},
+                train_res=new_train, canary_res=new_canary, focus=focus,
+                blocks=blocks, source=source, audit_issues=audit_issues,
+            )
+            next_id += 1
+            return False
         canary_failures = []
         record(
             next_id, pid, round_no, prompt, rationale, True,
             {"passed": True, "reasons": [], "stats": stats},
             train_res=new_train, val_res=new_val, canary_res=new_canary,
-            focus=focus, blocks=blocks, source=source,
+            focus=focus, blocks=blocks, source=source, audit_issues=audit_issues,
         )
         log(
             f"✅ 接受 v{next_id} train={new_train['passed']}/{new_train['total']} "
@@ -311,6 +364,15 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
         next_id += 1
         return True
 
+    best_val_acc = max(
+        (
+            (versions_by_id[i].get("val") or {}).get("accuracy", 0.0)
+            for i in accepted_ids
+            if i in versions_by_id
+        ),
+        default=0.0,
+    )
+
     for round_no in range(start_round, settings.max_rounds + 1):
         accepted_this_round = 0
         entries = [versions_by_id[i] for i in sorted(accepted_ids) if i in versions_by_id]
@@ -321,8 +383,57 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
         )[: settings.beam_width]
         log(f"\n=== 第 {round_no} 轮 | Pareto 前沿 {front_ids} | 父节点 {parents} ===")
 
+        strategy = None
+        if settings.llm_strategy and not over_budget(settings, usage):
+            state = {
+                "task": task.name,
+                "round": round_no,
+                "max_rounds": settings.max_rounds,
+                "accepted_ids": sorted(accepted_ids),
+                "pareto_front": front_ids,
+                "default_parents": parents,
+                "versions": [
+                    {
+                        "id": i,
+                        "source": versions_by_id[i].get("source"),
+                        "prompt_length": versions_by_id[i].get("length"),
+                        "tools_length": len(versions_by_id[i].get("tools") or ""),
+                        "train": (versions_by_id[i].get("train") or {}).get("accuracy"),
+                        "val": (versions_by_id[i].get("val") or {}).get("accuracy"),
+                        "canary": (versions_by_id[i].get("canary") or {}).get("accuracy"),
+                        "rationale": (versions_by_id[i].get("rationale") or "")[:160],
+                    }
+                    for i in sorted(accepted_ids)
+                    if i in versions_by_id
+                ],
+                "top_confusions": list(dict.fromkeys(
+                    c for i in parents
+                    for c in top_confusions(
+                        (train_details.get(i) or store.load_details(i, "train") or {}).get("details") or [],
+                        2,
+                    )
+                ))[:4],
+                "canary_failures": canary_failures,
+                "recent_rejections": rejection_notes[-5:],
+                "patience_left": patience,
+                "best_val_accuracy": best_val_acc,
+            }
+            strategy = choose_strategy(task, backend, state)
+            if strategy:
+                strategies.append({"round": round_no, **strategy})
+                log(
+                    f"策略规划器: parent=v{strategy['parent_id']} mode={strategy['mode']} "
+                    f"focus={strategy.get('focus')!r} stop={strategy['stop']} ({strategy['reason']})"
+                )
+            if strategy and strategy.get("stop"):
+                log("策略规划器建议提前停止")
+                break
+            if strategy:
+                parents = [strategy["parent_id"]]
+
         for pid in parents:
             parent = versions_by_id[pid]
+            parent_tools = parent.get("tools") or base_tools
             p_train = train_details.get(pid)
             if p_train is None:
                 p_train = store.load_details(pid, "train")
@@ -330,10 +441,28 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                     train_details[pid] = p_train
             if p_train is None:
                 continue
-            focuses: list[str | None] = [None]
-            if settings.candidates_per_parent > 1:
-                focuses += top_confusions(p_train, settings.candidates_per_parent - 1)
-            for focus in focuses[: settings.candidates_per_parent]:
+            if strategy:
+                smode = strategy["mode"]
+                starget = max(int(len(parent["prompt"]) * 0.8), 600) if smode == "compress" else None
+                plans: list[tuple[str | None, str, int | None]] = [
+                    (strategy.get("focus"), smode, starget)
+                ]
+            else:
+                focuses: list[str | None] = [None]
+                if settings.candidates_per_parent > 1:
+                    focuses += top_confusions(
+                        p_train.get("details") or [], settings.candidates_per_parent - 1
+                    )
+                plans = [
+                    (focus, "full", None) for focus in focuses[: settings.candidates_per_parent]
+                ]
+                if settings.enable_compress and not over_budget(settings, usage):
+                    pdoc = PromptDoc.from_blocks(parent.get("blocks"), parent["prompt"])
+                    if pdoc.is_structured():
+                        plans.append((None, "rules", None))
+                    if len(parent["prompt"]) > settings.prompt_min_limit:
+                        plans.append((None, "compress", max(int(len(parent["prompt"]) * 0.8), 600)))
+            for focus, mode, target_len in plans:
                 if over_budget(settings, usage):
                     break
                 prev_rationales = [
@@ -349,8 +478,11 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                     try:
                         cand = mutate(
                             task, backend, parent["prompt"], p_train, settings,
-                            focus=focus, prev_rationales=prev_rationales, tools_desc=tools_desc,
+                            focus=focus, prev_rationales=prev_rationales, tools_desc=parent_tools,
                             extra_failures=canary_failures, rejection_notes=rejection_notes,
+                            mode=mode, target_len=target_len,
+                            parent_blocks=parent.get("blocks"),
+                            parent_tools=parent_tools,
                         )
                     except Exception as e:  # noqa: BLE001
                         log(f"变异失败: {type(e).__name__}: {e}")
@@ -358,30 +490,46 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                         continue
                     new_prompt = cand["prompt"]
                     rationale = cand["rationale"]
-                    issues = basic_issues(task, parent["prompt"], new_prompt, store, settings)
+                    cand_tools = cand.get("tools") or parent_tools
+                    candidate_ctx["tools"] = cand_tools
+                    issues = basic_issues(
+                        task, parent["prompt"], new_prompt, store, settings,
+                        old_tools=parent_tools, new_tools=cand_tools,
+                    )
                     if not issues:
                         break
                     log(f"静态门控拒绝 v{next_id}: {issues}")
                     record(
                         next_id, pid, round_no, new_prompt, rationale, False,
                         {"passed": False, "reasons": issues}, focus=focus,
-                        blocks=cand.get("blocks"), source="mutate",
+                        blocks=cand.get("blocks"),
+                        source=("mutate" if mode == "full" else mode),
+                        audit_issues=cand.get("audit_issues", ""),
                     )
                     next_id += 1
                     rejection_notes.append("上次候选被静态门控拒绝: " + "; ".join(issues))
                 if issues or not new_prompt:
                     continue
                 log(
-                    f"候选 v{next_id} (parent=v{pid}, focus={focus!r}): "
+                    f"候选 v{next_id} (parent=v{pid}, mode={mode}, focus={focus!r}): "
                     f"{rationale[:120]}"
                 )
                 if evaluate_candidate(
-                    pid, new_prompt, cand.get("blocks"), rationale, focus, round_no, source="mutate"
+                    pid, new_prompt, cand.get("blocks"), rationale, focus, round_no,
+                    source=("mutate" if mode == "full" else mode),
+                    audit_issues=cand.get("audit_issues", ""),
+                    tools=cand_tools,
                 ):
                     accepted_this_round += 1
 
-        if settings.enable_crossover and len(parents) >= 2 and not over_budget(settings, usage):
-            pa, pb = parents[0], parents[1]
+        cross_ids = list(parents)
+        for fid in front_ids:
+            if len(cross_ids) >= 2:
+                break
+            if fid not in cross_ids:
+                cross_ids.append(fid)
+        if settings.enable_crossover and len(cross_ids) >= 2 and not over_budget(settings, usage):
+            pa, pb = cross_ids[0], cross_ids[1]
             doc_a = PromptDoc.from_blocks(
                 versions_by_id[pa].get("blocks"), versions_by_id[pa]["prompt"]
             )
@@ -390,16 +538,35 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
             )
             child = crossover(doc_a, doc_b, rng)
             child_prompt = child.render()
-            if child_prompt and not store.seen_before(child_prompt, settings.similarity_reject):
+            child_tools = rng.choice([
+                versions_by_id[pa].get("tools") or base_tools,
+                versions_by_id[pb].get("tools") or base_tools,
+            ])
+            if child_prompt and not store.seen_before(
+                child_prompt, settings.similarity_reject, child_tools
+            ):
                 log(f"交叉候选 (v{pa} × v{pb})")
                 if evaluate_candidate(
                     pa, child_prompt, child.blocks,
                     f"crossover v{pa} x v{pb}", None, round_no, source="crossover",
+                    tools=child_tools,
                 ):
                     accepted_this_round += 1
 
         archive_list = sorted(accepted_ids)
-        patience = settings.patience if accepted_this_round else patience - 1
+        best_val_now = max(
+            (
+                (versions_by_id[i].get("val") or {}).get("accuracy", 0.0)
+                for i in archive_list
+                if i in versions_by_id
+            ),
+            default=0.0,
+        )
+        if best_val_now > best_val_acc + 1e-9:
+            best_val_acc = best_val_now
+            patience = settings.patience
+        else:
+            patience -= 1
         store.save_state(
             {
                 "round": round_no,
@@ -407,6 +574,7 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
                 "next_id": next_id,
                 "patience": patience,
                 "baseline_id": baseline_id,
+                "strategies": strategies,
             }
         )
         log(
@@ -417,14 +585,7 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
             log("预算用完，停止")
             break
         if patience <= 0:
-            log("连续无提升，提前停止")
-            break
-        best_now = max(
-            [versions_by_id[i] for i in archive_list], key=selection_key
-        )
-        if (best_now.get("train") or {}).get("accuracy", 0) >= 1.0 and \
-                (best_now.get("canary") or {}).get("accuracy", 0) >= 1.0:
-            log("train 与 canary 全部通过，停止")
+            log("val 连续无提升，提前停止")
             break
 
     entries = [versions_by_id[i] for i in sorted(accepted_ids) if i in versions_by_id]
@@ -435,8 +596,14 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
     best = versions_by_id[best_id]
     baseline = versions_by_id[baseline_id]
     log(f"\n=== 最终选择 v{best_id} (baseline v{baseline_id}, Pareto 前沿 {front_ids}) ===")
-    test_base = evaluate(task, backend, baseline["prompt"], test, settings, split="test")
-    test_best = evaluate(task, backend, best["prompt"], test, settings, split="test")
+    test_base = evaluate(
+        task, backend, baseline["prompt"], test, settings, split="test",
+        tools_desc=baseline.get("tools") or base_tools,
+    )
+    test_best = evaluate(
+        task, backend, best["prompt"], test, settings, split="test",
+        tools_desc=best.get("tools") or base_tools,
+    )
     store.save_details("test_baseline", test_base)
     store.save_details("test_final", test_best)
 
@@ -452,25 +619,30 @@ def run_evolution(task, backend, settings: Settings, splits, run_dir, resume: bo
         "best_id": best_id,
         "pareto_front": front_ids,
         "best_prompt": best["prompt"],
+        "best_tools": best.get("tools") or base_tools,
         "best_blocks": best.get("blocks"),
         "baseline": {
+            "tools": baseline.get("tools") or base_tools,
             "train": baseline.get("train"),
             "val": baseline.get("val"),
             "canary": baseline.get("canary"),
             "test": summarize(test_base),
         },
         "final": {
+            "tools": best.get("tools") or base_tools,
             "train": best.get("train"),
             "val": best.get("val"),
             "canary": best.get("canary"),
             "test": summarize(test_best),
         },
+        "strategies": strategies,
         "versions": [
             {
                 k: v.get(k)
                 for k in (
                     "id", "parent", "round", "hash", "length", "accepted", "is_baseline",
-                    "source", "rationale", "focus", "gate", "train", "val", "canary",
+                    "source", "rationale", "focus", "gate", "audit_issues", "tools",
+                    "train", "val", "canary",
                 )
             }
             for v in versions_list
