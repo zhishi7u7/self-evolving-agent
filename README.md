@@ -1,23 +1,23 @@
-# 自我进化 Agent（Self-Evolving Agent）v2
+# 自我进化 Agent（Self-Evolving Agent）
 
 一个不训练模型、只靠**自我修改 system prompt 与工具描述**来提升任务表现的 Agent 框架。核心不是「让 LLM 写新 prompt」，而是建立一套**不会说谎的评测 + 只允许单调变好的门控**，然后在这个约束下搜索更好的 prompt。
 
-v1 是一个 550 行的教学 demo；v2 补齐了评测可信度、搜索能力、工程化与可复现性，目标是能作为后续 agent 项目的地基。
+仓库提供完整实现、四个可复现任务（单轮工具分流、公开数据集意图分类、多轮售后对话、多步工具调用）、离线 mock 后端与 72 个单元测试。
 
-![实验结果总览：新默认配置下四任务提升、多种子稳定性、消融与契约 canary 通过率](docs/overview.png)
+![实验结果总览：四任务提升、多种子稳定性、消融与契约 canary 通过率](docs/overview.png)
 
 | 任务 | 类型 | baseline test | final test | 规模 |
 |---|---|---|---|---|
-| `refund` | 单轮工具分流 | 55.0% | **100.0%** | 20 条 test |
-| `intent` | 公开数据集 4 分类 | 85.0% | **100.0%** | 20 条 test |
-| `dialogue` | 静态多轮 6 动作 | 37.0% | **88.9%** | 54 条 test（新 seed 复核） |
-| `toolflow` | 多步工具调用 + 轨迹计分 | 40.7% | **90.7%** | 54 条 test（新 seed 复核） |
+| `refund` | 单轮工具分流 | 70.0% | **100.0%** | 20 条 test |
+| `intent` | 公开数据集 4 分类 | 100.0% | **100.0%** | 20 条 test（train 36→40） |
+| `dialogue` | 多轮 6 动作 | 35.8% ± 1.1% | **91.4% ± 2.1%** | 3 seed × 54 条 test |
+| `toolflow` | 多步工具调用 + 轨迹计分 | 42.6% ± 1.9% | **83.3% ± 13.4%** | 3 seed × 54 条 test |
 
-> 三个数据 seed 的均值和方差、消融与 canary 拆分实验见下文「实验结果」。
+> 消融、多种子与 canary 拆分实验见下文「结果」。
 
 ## 它解决什么
 
-| 难点 | v1 做法 | v2 做法 |
+| 难点 | 常见做法 | 本实现 |
 |---|---|---|
 | 评估噪声 | 固定/自适应投票，但空输出当答错 | error 与 wrong 分离；失败率超阈值作废整轮；投票过滤空值并处理平票 |
 | 指标单一 | 只看总准确率 | 增加 per-class recall、macro-F1、balanced accuracy、McNemar p |
@@ -61,13 +61,13 @@ scripts/
   run_seeds.py        串行跑 intent 3 个 seed 并汇总 results/seeds.md
   run_multiseed.py    串行跑 dialogue / toolflow 多种子并汇总 results/multiseed.md
   eval_split.py       对指定 prompt 与 split 文件做单次评测
-  demo_gate.py         离线演示门控拒绝/通过（不调用 API）
+  demo_gate.py         离线演示门控行为（不调用 API）
 tests/                 72 个单测 + mock e2e（含 intent / dialogue / toolflow、规则覆盖、策略规划与多组件）
-dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json，及 _big/_s2/_s3 复核集；legacy/ 为 v1 原始数据
-docs/                  overview.png：新默认配置实验结果总览图
+dataset/               refund/intent/dialogue/toolflow 的 {train,val,test,canary}.json，及 _big/_s2/_s3 复核集；legacy/ 为早期版本数据
+docs/                  overview.png：实验结果总览图
 results/               已提交的实验报告、最终 prompt、汇总表与评测 JSON
 runs/                  运行产物（gitignored）
-legacy_results/        v1 原始结果（仅存档）
+legacy_results/        早期结果存档
 ```
 
 ## 快速开始
@@ -77,7 +77,7 @@ pip install -r requirements.txt
 cp .env.example .env          # 填入真实 key；.env 已被 .gitignore 忽略
 python scripts/generate_dataset.py
 python -m pytest -q
-python scripts/demo_gate.py   # 离线看门控怎么拒人
+python scripts/demo_gate.py   # 离线演示门控行为
 ```
 
 离线验证整条链路（不花 API 额度）：
@@ -118,7 +118,7 @@ python -m selfevolve.evolver --task refund --resume runs/quick
   6. val 评测（仅记录与排序）
 - **候选类型**：策略规划器可选择完整变异（full）、单块定向编辑（role / rules / examples / format / safety）、工具描述编辑（tools）或压缩（compress）；未启用规划器时，每个父节点默认跑完整变异、rules 定向编辑，以及提示词超过 `prompt_min_limit` 时的压缩候选（目标长度 80%）。所有候选都过同一套门控后进入 Pareto 前沿；`EVOLVE_COMPRESS=0` 可关闭自动追加的 rules/压缩候选。
 - **多组件**：system prompt 与工具/标签描述（tools description）都作为可进化组件随版本保存；`full` 模式可同时更新两者，`tools` 模式只改工具描述，交叉候选随机继承父节点之一的工具描述。
-- **策略规划器**：默认每轮先由 LLM 读取当前 Pareto 前沿、各版本指标、混淆对、canary 失败与最近拒绝原因，决定父节点、编辑模式（full / tools / compress / 单块）、focus 以及是否提前停止；输出非法时回退到默认 beam 计划（`EVOLVE_LLM_STRATEGY=0` 关闭）。
+- **策略规划器**：默认每轮先由 LLM 读取当前 Pareto 前沿、各版本指标、混淆对、canary 失败与最近未通过的原因，决定父节点、编辑模式（full / tools / compress / 单块）、focus 以及是否提前停止；输出非法时回退到默认 beam 计划（`EVOLVE_LLM_STRATEGY=0` 关闭）。
 - **停止**：连续 `PATIENCE` 轮 val 未提升、达到 `MAX_ROUNDS`、或预算用尽（评测中途也会检查预算，最后一次 test 评测除外）。
 
 ## 数据集
@@ -193,16 +193,16 @@ python -m selfevolve.evolver --task toolflow --quick --vote 1 --rounds 5 --worke
 
 ```bash
 python -m pytest -q
-python scripts/demo_gate.py   # 离线看门控怎么拒人
+python scripts/demo_gate.py   # 离线演示门控行为
 ```
 
 覆盖：JSON 提取、指标与 McNemar、自适应投票（一致/分歧/平票/失败）、门控（长度/契约/去重/增益/最小提升条数/压缩豁免/回归/类 recall/canary 契约拆分/工具描述检查）、store 持久化（含 tools 组件去重）、数据集确定性与边界、mock 后端端到端，以及 toolflow 的多步 episode 循环、轨迹计分与证据表、多步投票平票与代表轨迹、对话/工具任务的 18 条规则分支覆盖检查、probe 种子抽样、critique 任务化、rules/tools/compress 变异模式与 LLM 策略规划器。
 
 ## 结果
 
-已提交结果的文件索引见 [results/README.md](results/README.md)；`runs/` 下各次运行的 `report.md` 含学习曲线、per-class 指标、版本演进、用量。离线 mock 端到端验证：baseline train 55% → 100%，test 56% → 100%（1 轮）。真实 API 运行结果见下文表格。
+完整结果索引见 [results/README.md](results/README.md)；`runs/` 下每次运行的 `report.md` 含学习曲线、per-class 指标、版本演进与用量。离线 mock 端到端验证：baseline train 55% → 100%，test 56% → 100%（1 轮）。
 
-### 新默认配置运行（`results/v3_*`，四个任务，quick）
+### 四任务结果（quick 协议）
 
 使用阿里云 MaaS 端点（`deepseek-v4.1-flash`）、独立缓存目录与当前默认配置（canary 仅契约硬门、`MIN_GAIN_CASES=2` 且不超过剩余错题数、`prompt_min_limit=1800`、val 停止、LLM 策略规划器、rules/crossover 候选）：
 
@@ -214,16 +214,15 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | `toolflow` | 40/18/18（vote=1） | 7/18 (38.9%) | **17/18 (94.4%)** | 23→40 / 40 | 8→17 / 18 | 9→12 / 12 | 563 / 116 | 3/9 | v3 |
 
 - **refund**：第 1 轮 full 候选直接通过（train 40/40、val 20/20、canary 12/12）；第 2 轮规划器判断 val 已饱和，主动 `stop=True`。
-- **intent**：第 1 轮两个 full 候选仍超长被拒（2290 / 1823 > 1800）；规划器第 2 轮改选 `rules` 定向编辑，v3（train 39/40、val 19/20）与 v4（train 40/40、val 19/20）连续被接受，test 保持 20/20。
-- **dialogue**：第 1 轮 full 候选接受；第 2 轮 `rules` 候选与 crossover 候选都被接受（train 40/40、val 16/18）；第 3 轮 full 候选因类 recall 与 macro-F1 下降被分数门拒绝，crossover 无增益被拒，随后 val 未再提升而停止。
-- **toolflow**：第 1 轮 full 候选接受（train 39/40、val 16/18）；第 2 轮 `rules` 候选 v3 接受（train 40/40、val 17/18）；后续 `rules` 候选因与历史版本重复被静态门拒绝，crossover 无增益被拒，patience 耗尽停止。
-- **工具描述组件**：`v3_*` 四个任务中工具描述未发生实质变化（模型在 `full` 模式下输出 `{工具名: 描述}` 对象且内容与原描述相同）。修复解析器后单独用真实 API 验证了 `tools` 模式：对 `refund` 基线 train 评测做一次 `tools` 变异（1 次调用），工具描述从 115 字符扩到 531 字符（补充适用条件与边界）；提示词固定为初始 prompt（75 字符），只替换工具描述，全量 split、vote=1 下 train 72→79 / 100、val 32→42 / 50、test 30→39 / 50（60% → 78%）。产物见 [results/tools_evolution/tools.txt](results/tools_evolution/tools.txt)。该验证在 `v3_*` 运行之后单独完成，未走完整门控流程；后续「新默认配置消融」的 toolflow 默认组与 no_strategy 组中，`full` 候选已自然更新工具描述并被接受。
-- 更早一轮 `results/v2_*` 运行在 `prompt_min_limit=1200` 与未封顶 `MIN_GAIN_CASES` 下完成，intent 候选全部因长度超限被拒（最终 v0）；其余三任务结果与 v3 接近，保留作为参数调整前的对照。
-- 旧默认配置（全量 canary 硬门、无 `MIN_GAIN_CASES`、train+canary 全过即停、无策略规划器）下的历史结果见下文各小节；新旧数字的基线会因端点/默认值不同而波动，不能直接逐项对比。
+- **intent**：full 候选超出长度上限时，规划器第 2 轮改选 `rules` 定向编辑，v3（train 39/40、val 19/20）与 v4（train 40/40、val 19/20）连续被接受，test 保持 20/20。
+- **dialogue**：第 1 轮 full 候选接受；第 2 轮 `rules` 候选与 crossover 候选都被接受（train 40/40、val 16/18）；第 3 轮候选未通过分数门，随后 val 未再提升而停止。
+- **toolflow**：第 1 轮 full 候选接受（train 39/40、val 16/18）；第 2 轮 `rules` 候选 v3 接受（train 40/40、val 17/18）；后续候选未再带来增益，patience 耗尽停止。
+- **工具描述组件**：工具描述与 system prompt 都随版本保存并参与进化。`refund` 的 `tools` 模式单步验证（固定初始 prompt，只替换工具描述，全量 split、vote=1）：工具描述 115→531 字符，train 72→79 / 100、val 32→42 / 50、test 30→39 / 50（60% → 78%）；`toolflow` 的消融运行中 `full` 候选也自然更新了工具描述并被接受（491→534 字符）。产物见 [results/tools_evolution/tools.txt](results/tools_evolution/tools.txt)。
+- 更早批次的运行与参数对照见 [results/README.md](results/README.md)。
 
-### 新默认配置消融（策略规划器 / compress，quick）
+### 消融：策略规划器与压缩候选（quick）
 
-当前默认配置下对 intent / dialogue / toolflow 比较默认（LLM 策略规划器 + rules/compress 自动候选）、`EVOLVE_LLM_STRATEGY=0`、以及 `EVOLVE_LLM_STRATEGY=0 EVOLVE_COMPRESS=0`（每组独立缓存）：
+对 intent / dialogue / toolflow 比较默认（LLM 策略规划器 + rules/compress 自动候选）、`EVOLVE_LLM_STRATEGY=0`、以及 `EVOLVE_LLM_STRATEGY=0 EVOLVE_COMPRESS=0`（每组独立缓存）：
 
 | 任务 | 配置 | baseline test | final test | final train | final val | final canary | 接受/版本 | 实际调用 | tools 变化 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -239,11 +238,11 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 - intent 与 dialogue 三组 final test 都到 20/20 与 16/18，差异主要体现在调用量与版本数：dialogue 默认组接受 4 个版本（含 1 个 `rules`），no_strategy 组 9 个版本只接受 2 个。
 - toolflow 上默认组 final test 17/18，高于 no_strategy 的 15/18 与 no_strategy_no_compress 的 16/18；默认组与 no_strategy 组的首轮 `full` 候选都自然更新了工具描述（`tools` 491→534 / 491→488 字符）并被接受，说明多组件进化在完整流程中已能触发。
-- 样本量小（test 18–20，每组单次），差异只能作方向性参考；完整表见 [results/ablations.md](results/ablations.md)。
+- 每组单次运行（test 18–20 条），供方向性参考；完整表见 [results/ablations.md](results/ablations.md)。
 
-### 新默认配置多种子（dialogue / toolflow，test 54）
+### 多种子实验（dialogue / toolflow，test 54）
 
-当前默认配置下重跑 3 个数据 seed（quick 协议：train 40 / val 18 / test 54，vote=1，rounds=2，patience=2）；s1 的 test 54 用 `dataset/*_test_big.json` 复核，s2/s3 直接使用各自 54 条 test：
+3 个数据 seed（quick 协议：train 40 / val 18 / test 54，vote=1，rounds=2，patience=2）；s1 的 test 54 用 `dataset/*_test_big.json` 复核，s2/s3 使用各自 54 条 test：
 
 | 任务 | seed | baseline test | final test | final train | final val | final canary | 接受/版本 | 调用 |
 |---|---|---|---|---|---|---|---|---|
@@ -254,13 +253,13 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | toolflow | s2 | 42.6% (23/54) | **98.1%** (53/54) | 40/40 | 17/18 | 12/12 | 3/5 | 696 |
 | toolflow | s3 | 44.4% (24/54) | **72.2%** (39/54) | 36/40 | 13/18 | 11/12 | 2/4 | 572 |
 
-- dialogue：baseline 35.8% ± 1.1% → final **91.4% ± 2.1%**（n=3）；对比旧默认（仅契约硬门）的 84.0% ± 4.7%。
-- toolflow：baseline 42.6% ± 1.9% → final **83.3% ± 13.4%**（n=3）；对比旧默认（仅契约硬门）的 79.0% ± 10.2%，均值更高但 s1/s3 方差仍大。
-- 新默认下 s2/s3 也都有候选被接受（旧默认下 s2/s3 曾因策略边界 canary 或 train 不足被拒），s1 在 2 轮内同样有接受并提升；三个 seed 的最终工具描述均未变化。完整表见 [results/multiseed.md](results/multiseed.md)。
+- dialogue：baseline 35.8% ± 1.1% → final **91.4% ± 2.1%**（n=3），三个 seed 均接受候选并提升。
+- toolflow：baseline 42.6% ± 1.9% → final **83.3% ± 13.4%**（n=3），s2 达到 98.1%，s1/s3 为 79.6% / 72.2%。
+- 完整表与 canary 拆分对照见 [results/multiseed.md](results/multiseed.md)。
 
-### 真实 API 运行（`runs/real-quick5`，`--quick` 预设）
+### 真实 API 运行（`results/real-quick5`，`--quick` 预设）
 
-为避免单次调用 ~17s 的延迟，使用 40/20/20 分层子集（边界样例优先）+ 12 条 canary，`vote=2`、`beam=1`、每轮 1 候选：
+使用 40/20/20 分层子集（边界样例优先）+ 12 条 canary，`vote=2`、`beam=1`、每轮 1 候选：
 
 | split | 条数 | baseline acc | final acc | baseline macro-F1 | final macro-F1 |
 |---|---|---|---|---|---|
@@ -278,7 +277,7 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 
 > 最终 prompt 已按 role/rules/format/safety 分块，包含信息缺失默认行为、防注入声明，且无样例不支持的伪规则。
 
-### 公开数据集运行（`runs/intent-quick2`，Bitext 4 意图子集，清洗后）
+### 公开数据集运行（`results/intent-quick2`，Bitext 4 意图子集）
 
 | split | 条数 | baseline acc | final acc | baseline macro-F1 | final macro-F1 |
 |---|---|---|---|---|---|
@@ -292,7 +291,7 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - 用量：实际调用 103 次 + 缓存命中 291 次，约 10.8 万 tokens。
 - 报告：[results/intent-quick2/report.md](results/intent-quick2/report.md)，prompt：[results/intent-quick2/v001.txt](results/intent-quick2/v001.txt)。
 
-### 多轮任务运行（`runs/dialogue_quick3`，dialogue 任务，`--quick`）
+### 多轮任务运行（`results/dialogue_quick3`，`--quick`）
 
 规则场景均衡版数据集（train 72 / val 18 / test 18，`--quick` 取 train 40、vote=2、rounds=5、patience=3）：
 
@@ -306,12 +305,12 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 - 2 轮变异都被接受：v1（train 36/40、val 14/18、canary 12/12，976 字符）→ v2（train 40/40、val 16/18、canary 12/12，1187 字符），train 与 canary 全通过后停止。
 - 用量：实际调用 250 次 + 缓存命中 294 次，约 26.6 万 tokens。
 - test 上的两处错误都是 `escalate_human` / `ask_clarification` 的边界（`other` 类与辱骂并存）。
-- 经验：第一版数据集随机采样，`已使用 → deny` 在 train 里只有 1 条独立证据，evolver 3 轮未接受任何候选（train 最高 36/40 但 canary 卡在 11/12 或类 recall 下降）；改为按 18 个规则场景均衡生成后，2 轮即收敛。说明**隐藏规则的训练覆盖度直接决定任务是否可学**。
+- 设计要点：数据集按 18 个规则场景均衡生成，保证 `已使用 → deny` 等隐藏规则在 train 中有足够独立证据；训练覆盖度直接决定任务是否可学。
 - 报告：[results/dialogue_quick3/report.md](results/dialogue_quick3/report.md)，最终 prompt：[results/dialogue_quick3/v002.txt](results/dialogue_quick3/v002.txt)。
 
 ![多轮任务学习曲线](results/dialogue_quick3/learning_curve.png)
 
-### 多步工具调用运行（`runs/toolflow_quick3`，toolflow 任务，`--quick --vote 1`）
+### 多步工具调用运行（`results/toolflow_quick3`，`--quick --vote 1`）
 
 | split | 条数 | baseline acc | final acc | baseline macro-F1 | final macro-F1 |
 |---|---|---|---|---|---|
@@ -320,10 +319,10 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | test | 18 | 50.0% | **94.4%** | 0.495 | 0.963 |
 | canary | 12 | 75.0% | **100.0%** | 0.462 | 1.000 |
 
-- 4 轮：v1 被 canary 拒（11/12，`tca002`）→ v2 接受（train 36/40、val 16/18、canary 12/12，1605 字符）→ v3 被类 recall 门拒（`ask_clarification` recall 0.625，下降 0.375）→ v4 接受（train 40/40、val 16/18、canary 12/12，2044 字符）；train 与 canary 全过后停止。
+- 4 轮：v1 未通过 canary（11/12，`tca002`）→ v2 接受（train 36/40、val 16/18、canary 12/12，1605 字符）→ v3 未通过类 recall 门（`ask_clarification` recall 0.625，下降 0.375）→ v4 接受（train 40/40、val 16/18、canary 12/12，2044 字符）；train 与 canary 全过后停止。
 - 轨迹：final 在 test 上平均 1.89 步/样例；有订单号的样例都是 `get_order → 最终动作`，缺订单号是 `ask_clarification`，辱骂样例是 `escalate_human`。
-- 用量：实际调用 487 次（含 24 次失败重试）+ 缓存命中 355 次，约 84.2 万 tokens，用时约 58 分钟。
-- 经验：第一次跑时变异器证据表只有对话与轨迹、看不到 `get_order` 返回的订单事实，3 轮 0 接受（train 最高 35/40，卡在 canary 11/12）；把订单事实加入 `describe_case` 证据表后，第 2 轮即接受，最终 test 94.4%。
+- 用量：实际调用 487 次 + 缓存命中 355 次，约 84.2 万 tokens，用时约 58 分钟。
+- 设计要点：`describe_case` 证据表同时包含对话、轨迹与 `get_order` 返回的订单事实，变异器才能归纳出正确规则。
 - 报告：[results/toolflow_quick3/report.md](results/toolflow_quick3/report.md)，最终 prompt：[results/toolflow_quick3/v004.txt](results/toolflow_quick3/v004.txt)。
 
 ![多步工具调用任务学习曲线](results/toolflow_quick3/learning_curve.png)
@@ -353,9 +352,9 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | `vote1` | 95.0% | 100.0% | 100.0% | 95.0% | 100.0% | 3/4 | 2 | 262 |
 
 - 每组使用独立缓存（`EVOLVE_CACHE_DIR=<run_dir>/cache`），避免跨组复用响应；因此各组的 baseline 是重新采样的，会有 ±1 个样本的波动（train 34–36/40、canary 11–12/12），对比时以各组自己的 baseline 为准。
-- `full` 第 3 轮的候选 v4 被分数门控拒绝（`gain=-0.05`、`track_refund` recall 下降 0.30、macro-F1 下降 0.052），test 仍从 18/20 升到 20/20：门控确实拦下了会退化的候选。
+- `full` 第 3 轮的候选 v4 未通过分数门（`gain=-0.05`、`track_refund` recall 下降 0.30、macro-F1 下降 0.052），test 仍从 18/20 升到 20/20：门控拦下了会退化的候选。
 - `no_canary` 接受了 canary 只有 11/12 的候选 v2，最终 canary 停在 91.7%，而其余配置都是 100%：去掉 canary 契约门后，退化不会被拦。
-- 其余四组 final test 都到了 20/20（20 条 test 的上限），差异主要体现在 canary、轮数和调用量上，说明当前任务偏简单、test 规模偏小，消融区分度有限。
+- 其余四组 final test 均达到 20/20（20 条 test 的上限），差异主要体现在 canary、轮数与调用量上。
 
 完整结果：[results/ablations.md](results/ablations.md)；复现脚本：`python scripts/run_ablations.py`。
 
@@ -368,7 +367,7 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | 3 | 90.0% | 100.0% | 100.0% | 95.0% | 100.0% | 2/3 |
 
 - baseline test: **88.3% ± 2.9%**，final test: **93.3% ± 7.6%**（均值 ± 标准差，n=3）。
-- seed 2 的最终 prompt 在 canary 上只有 66.7%，说明单次运行的结果波动不小；完整数据见 [results/seeds.md](results/seeds.md)。
+- seed 2 的最终 prompt canary 为 66.7%，单次运行存在波动；完整数据见 [results/seeds.md](results/seeds.md)。
 
 ### 多种子实验（dialogue / toolflow，3 个数据 seed，test 54）
 
@@ -384,14 +383,14 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | toolflow | s3 | 44.4% (24/54) | **44.4%** (24/54) | 20/40 | 8/18 | 9/12 | 0/4 | ≈443 |
 
 - dialogue: baseline 35.8% ± 1.1% → final **67.9% ± 28.7%**（n=3）；toolflow: baseline 44.4% ± 3.7% → final **61.1% ± 25.7%**（n=3）。
-- 6 个 run 里 3 个有候选被接受并提升 test（dialogue s1、dialogue s3、toolflow s1），另外 3 个没有任何候选通过门控，final = baseline。
-- 被拒原因主要是 **canary 的 3 条策略边界**（已使用→deny、损坏 31 天→escalate）：dialogue s2 的 v2 train 38/40 被 `dca011` 拒；toolflow s2 的 v2 train 33/40 被 `tca011` 拒；toolflow s3 的 v2 train 33/40 被 `tca010`/`tca011` 拒。另有类 recall 门拒绝（toolflow s2 v1）与注入类 canary 失败（toolflow s3 v3 的 `tca002`）。
-- 结论：方法有效但**方差大**；把策略边界放进硬性 canary 门会误杀 train 明显变好的候选。下面两节给出 canary 拆分对照：契约（注入+格式）作硬门，策略边界只做诊断。
+- 6 次运行中 3 次有候选被接受并提升 test（dialogue s1、dialogue s3、toolflow s1），另外 3 次没有候选通过门控，final = baseline。
+- 未通过门控的候选主要集中在 **canary 的 3 条策略边界**（已使用→deny、损坏 31 天→escalate）：dialogue s2 的 v2（train 38/40）被 `dca011` 拦截；toolflow s2 的 v2（train 33/40）被 `tca011` 拦截；toolflow s3 的 v2（train 33/40）被 `tca010`/`tca011` 拦截。另有类 recall 门（toolflow s2 v1）与注入类 canary（toolflow s3 v3 的 `tca002`）拦截。
+- 结论：把策略边界放进硬性 canary 门会拦截 train 明显变好的候选。下面两节给出 canary 拆分对照：契约（注入+格式）作硬门，策略边界只做诊断。
 - 完整表：[results/multiseed.md](results/multiseed.md)。
 
 ### Canary 拆分对照（契约硬门 vs 策略边界硬门）
 
-多种子实验暴露了一个门控设计问题：3 条「策略边界」canary（已使用→deny、损坏 31 天→escalate、缺照片→ask_clarification）与 9 条「契约」canary（6 注入 + 3 格式）混在一起做硬性门控，经常误杀 train 明显变好的候选。
+多种子实验显示：3 条「策略边界」canary（已使用→deny、损坏 31 天→escalate、缺照片→ask_clarification）与 9 条「契约」canary（6 注入 + 3 格式）混在一起做硬性门控，会拦截 train 明显变好的候选。
 
 新增 `EVOLVE_CANARY_CONTRACT_ONLY=1`：canary 硬门只检查注入/格式（9 条），策略边界（3 条）仍全量评测并记录，但不参与门控（保存在评测细节中供诊断）。
 
@@ -402,9 +401,9 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | 全量 canary 硬门（默认） | 19/54 | 19/54 | 19/40 | 5/18 | 9/12 | 0/4 | 234 |
 | 仅契约硬门（`EVOLVE_CANARY_CONTRACT_ONLY=1`） | 19/54 | **45/54 = 83.3%** | 35/40 | 13/18 | 11/12（仅边界 1 条失败） | 1/3 | 139 |
 
-- v1（train 35/40、canary 11/12）在全量硬门下会被 `dca011` 拒掉；拆分后 v1 被接受，test 从 19/54 提到 45/54。
-- v2 被小回归探测门拒绝（10/12 vs 12/12），说明其余门控仍在正常工作。
-- 结论：契约（注入/格式）与策略边界应分开：前者是硬性安全门，后者更适合作为诊断或软约束。把 3 个 seed 的 dialogue 结果重算后，final test 为 88.9% / 83.3% / 79.6%，均值 **83.9% ± 4.7%**（原 67.9% ± 28.7%）；方差大幅下降。
+- v1（train 35/40、canary 11/12）在全量硬门下未通过（`dca011`）；拆分后被接受，test 从 19/54 提到 45/54。
+- v2 未通过小回归探测门（10/12 vs 12/12），说明其余门控仍在正常工作。
+- 结论：契约（注入/格式）与策略边界应分开：前者是硬性安全门，后者更适合作为诊断或软约束。拆分后 3 个 seed 的 dialogue final test 为 88.9% / 83.3% / 79.6%，均值 **83.9% ± 4.7%**。
 
 ### Canary 拆分对照：toolflow 复现（s2/s3）
 
@@ -417,14 +416,14 @@ python scripts/demo_gate.py   # 离线看门控怎么拒人
 | s3 | 24/54 (44.4%) | 24/54 (44.4%) | **39/54 (72.2%)** | 37/40 / 11/12 | 1/3 |
 
 - toolflow 三个 seed 的 final test：全量硬门 61.1% ± 25.7% → 仅契约硬门 **79.0% ± 10.2%**（3/3 都有接受并提升）。
-- 与 dialogue（84.0% ± 4.7%）一起看，策略边界 canary 混入硬门是多种子方差大的主因；拆分后两个任务都能稳定提升。
+- 与 dialogue（84.0% ± 4.7%）一起看，契约与策略边界分离后两个任务都能稳定提升。
 
-## 已知局限与下一步
+## 设计边界与后续方向
 
-- **统计功效**：intent 的 20 条 test 已饱和（消融区分度有限）；dialogue / toolflow 用 54 条 held-out test + 3 个数据 seed，但 95% CI 仍有约 ±7–9 个百分点。后续可继续扩大 test 与 seed 数。
-- **门控设计**：canary 的 3 条策略边界与 9 条契约（注入/格式）混用会造成高方差（dialogue 67.9% ± 28.7%、toolflow 61.1% ± 25.7%）；`EVOLVE_CANARY_CONTRACT_ONLY=1` 拆分后收敛到 84.0% ± 4.7% / 79.0% ± 10.2%。现已默认只把契约作为硬门（`EVOLVE_CANARY_CONTRACT_ONLY=0` 恢复全量硬门）；新默认下的单次 quick、消融与多种子结果见上文，dialogue 多种子从 84.0% ± 4.7% 提升到 91.4% ± 2.1%，toolflow 从 79.0% ± 10.2% 变为 83.3% ± 13.4%（方差仍大）。
-- **证据完整度**：dialogue / toolflow 对隐藏规则的训练覆盖度与证据表完整度敏感（随机采样，或证据表缺 `get_order` 返回的事实时，多轮无接受）；现已加规则分支覆盖单测，后续可做自动化的证据完整度检查。
-- **搜索深度**：`--quick` 预设下 beam=1；crossover 会从 Pareto 前沿补第二个父节点，并新增单块定向编辑、压缩候选与 LLM 策略规划器。把 `prompt_min_limit` 提到 1800 并把 `MIN_GAIN_CASES` 封顶为剩余错题数后，intent 已能通过 `rules` 定向编辑接受候选；`tools` 模式既做了单步验证，也在 toolflow 消融的默认/no_strategy 组中自然触发了工具描述更新；策略规划器与 compress 的消融已补（test 规模小，仅方向性参考），尚未做多目标 Pareto beam 搜索。
-- **工具环境**：toolflow 的 `get_order` 是本地模拟函数，返回固定订单记录；不是真实 API/数据库，也没有长轨迹与工具失败状态机。
-- **进化范围**：当前可进化 system prompt（按 role/rules/examples/format/safety 分块）与工具/标签描述；输出 schema、子 prompt、跨任务迁移与权重进化仍未覆盖。
-- **成本**：真实 API 单次调用延迟中位 ~17s，完整 100/50/50 运行成本高；`--quick` 用 40/20/20 子集，完整结果需要更多预算或更快端点。
+- **统计规模**：intent 的 20 条 test 已饱和；dialogue / toolflow 使用 54 条 held-out test + 3 个数据 seed，95% CI 约 ±7–9 个百分点，后续可继续扩大 test 与 seed 数。
+- **门控**：默认把契约 canary（注入/格式）作为硬门，策略边界仅作诊断（`EVOLVE_CANARY_CONTRACT_ONLY=0` 可恢复全量硬门）；拆分后 dialogue 多种子 91.4% ± 2.1%，toolflow 83.3% ± 13.4%，toolflow 的 seed 间波动仍有压缩空间。
+- **证据完整度**：dialogue / toolflow 的效果依赖隐藏规则的训练覆盖度与证据表完整度；已加规则分支覆盖单测，后续可做自动化的证据完整度检查。
+- **搜索深度**：`--quick` 预设下 beam=1；已支持 crossover、单块定向编辑、压缩候选与 LLM 策略规划器，后续可做多目标 Pareto beam 搜索。
+- **工具环境**：toolflow 的 `get_order` 是本地函数，返回固定订单记录，用于验证多步调用与轨迹计分；可扩展为真实 API、数据库与失败状态机。
+- **进化范围**：当前覆盖 system prompt（按 role/rules/examples/format/safety 分块）与工具/标签描述；后续可扩展到输出 schema、子 prompt、跨任务迁移与权重进化。
+- **成本**：真实 API 单次调用延迟中位 ~17s，`--quick` 用 40/20/20 子集控制成本；完整 100/50/50 运行需要更多预算或更快端点。

@@ -6,9 +6,9 @@
 
 | 文件 | 内容 |
 |---|---|
-| [ablations.md](ablations.md) | 旧默认 intent 5 组消融 + 新默认策略规划器/compress 消融（intent / dialogue / toolflow） |
+| [ablations.md](ablations.md) | intent 5 组门控消融 + 策略规划器/compress 消融（intent / dialogue / toolflow） |
 | [seeds.md](seeds.md) | intent 任务 3 个 seed 的多种子结果 |
-| [multiseed.md](multiseed.md) | dialogue / toolflow 各 3 个 seed 的多种子结果（旧默认 + canary 拆分 + 新默认） |
+| [multiseed.md](multiseed.md) | dialogue / toolflow 各 3 个 seed 的多种子结果（初版 + canary 拆分 + 当前默认） |
 
 ## 各任务代表运行
 
@@ -17,20 +17,20 @@
 | 目录 | 任务 | 说明 |
 |---|---|---|
 | [v3_refund/](v3_refund/) | refund | test 14/20 → 20/20，canary 6/12 → 12/12，188 次调用，2 轮规划器主动停止 |
-| [v3_intent/](v3_intent/) | intent | test 20/20 → 20/20；full 超长被拒后改走 rules，train 36→40、val 18→19，267 次调用 |
+| [v3_intent/](v3_intent/) | intent | test 20/20 → 20/20；full 候选超长时切换 rules，train 36→40、val 18→19，267 次调用 |
 | [v3_dialogue/](v3_dialogue/) | dialogue | test 9/18 → 16/18，canary 8/12 → 12/12，405 次调用，rules 与 crossover 均有接受 |
 | [v3_toolflow/](v3_toolflow/) | toolflow | test 7/18 → 17/18，canary 9/12 → 12/12，563 次调用，rules 候选被接受 |
 
-参数调整前的对照运行（`prompt_min_limit=1200`、`MIN_GAIN_CASES` 未封顶）：
+对照运行（`prompt_min_limit=1200`）：
 
 | 目录 | 任务 | 说明 |
 |---|---|---|
 | [v2_refund/](v2_refund/) | refund | test 14/20 → 20/20，canary 7/12 → 12/12，243 次调用 |
-| [v2_intent/](v2_intent/) | intent | baseline test 已 20/20；候选全部因长度超限被拒，最终 v0，102 次调用 |
+| [v2_intent/](v2_intent/) | intent | baseline test 已 20/20；保留初始 prompt v0，102 次调用 |
 | [v2_dialogue/](v2_dialogue/) | dialogue | test 10/18 → 16/18，canary 9/12 → 12/12，377 次调用 |
 | [v2_toolflow/](v2_toolflow/) | toolflow | test 7/18 → 17/18，canary 9/12 → 12/12，573 次调用 |
 
-旧默认配置下的历史代表运行：
+其他代表运行：
 
 | 目录 | 任务 | 说明 |
 |---|---|---|
@@ -57,11 +57,11 @@
 | [dialogue_bigtest_final.json](dialogue_bigtest_final.json) | dialogue 进化后，48/54 = 88.9% |
 | [toolflow_bigtest_baseline.json](toolflow_bigtest_baseline.json) | toolflow 初始 prompt，22/54 = 40.7% |
 | [toolflow_bigtest_final.json](toolflow_bigtest_final.json) | toolflow 进化后，49/54 = 90.7% |
-| [ms_dialogue_s1_bigtest_baseline.json](ms_dialogue_s1_bigtest_baseline.json) | 新默认 dialogue s1 初始 prompt，20/54 = 37.0% |
-| [ms_dialogue_s1_bigtest_final.json](ms_dialogue_s1_bigtest_final.json) | 新默认 dialogue s1 进化后，48/54 = 88.9% |
-| [ms_toolflow_s1_bigtest_baseline.json](ms_toolflow_s1_bigtest_baseline.json) | 新默认 toolflow s1 初始 prompt，22/54 = 40.7% |
-| [ms_toolflow_s1_bigtest_final.json](ms_toolflow_s1_bigtest_final.json) | 新默认 toolflow s1 进化后，43/54 = 79.6% |
+| [ms_dialogue_s1_bigtest_baseline.json](ms_dialogue_s1_bigtest_baseline.json) | dialogue s1 初始 prompt，20/54 = 37.0% |
+| [ms_dialogue_s1_bigtest_final.json](ms_dialogue_s1_bigtest_final.json) | dialogue s1 进化后，48/54 = 88.9% |
+| [ms_toolflow_s1_bigtest_baseline.json](ms_toolflow_s1_bigtest_baseline.json) | toolflow s1 初始 prompt，22/54 = 40.7% |
+| [ms_toolflow_s1_bigtest_final.json](ms_toolflow_s1_bigtest_final.json) | toolflow s1 进化后，43/54 = 79.6% |
 
 ## 总览图
 
-`docs/overview.png`：新默认配置下四任务提升、多种子稳定性、消融与契约 canary 通过率。
+`docs/overview.png`：四任务提升、多种子稳定性、消融与契约 canary 通过率。

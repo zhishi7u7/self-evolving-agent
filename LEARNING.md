@@ -1,8 +1,6 @@
-> **v2 说明**：本文是 v1（550 行教学版）的逐模块学习笔记，模块路径已从 `src/` 迁移到 `selfevolve/`，行为也有增强（见 README.md 的 v2 变更表）。原理部分仍然适用；最新实现请以 `selfevolve/` 为准。
-
 # 自我进化 Agent 学习笔记
 
-> 配合代码阅读：[src/](src/) 下 9 个文件，约 550 行。
+> 本文以 `refund` 任务为例，逐模块讲解评测、门控与进化循环的设计原理；接口与默认值以 `selfevolve/` 代码为准，示例数字取自 30 条训练集的演示配置。
 > 建议阅读顺序：本文第 1~2 节建立直觉 → 读 `evolver.py` → 再看其他模块。
 
 ---
@@ -60,7 +58,7 @@
 
 初始 prompt 只有 75 个字符，什么规则都没写。于是 baseline 只有 17/30。Agent 必须从失败样例里**归纳出规则**并写进 prompt 才能提升——这就是"进化"发生的空间。
 
-> 反面教材：如果规则直接写在工具描述或 prompt 里，baseline 就是 100%，进化无从谈起。做自我进化实验，任务必须留有「可学会但没告诉它」的东西。
+> 设计要点：如果规则直接写在工具描述或 prompt 里，baseline 就是 100%，进化无从谈起。做自我进化实验，任务必须留有「可学会但没告诉它」的东西。
 
 ---
 
@@ -68,29 +66,34 @@
 
 ```
 self-evolving-agent/
-├── dataset/
-│   ├── train.json      30 条训练样例（进化用）
-│   └── heldout.json    15 条留出样例（泛化验证，永不参与接受决策）
-├── src/
-│   ├── config.py       所有超参集中在这里
-│   ├── llm.py          模型调用：429 退避重试 + JSON 提取
-│   ├── dataset.py      加载数据、生成工具描述文本
-│   ├── evaluator.py    评测：跑样例 + 打分 + 多数投票
-│   ├── mutator.py      变异器：失败/正确样例 → 新 prompt
-│   ├── gate.py         门控：长度、去重、分数、回归检查
-│   ├── store.py        版本快照、diff、历史落盘
-│   ├── evolver.py      主循环，串起以上所有
-│   └── plot.py         画学习曲线
-└── results/            运行时产出：history.json / prompts/ / summary.json / learning_curve.png
+├── selfevolve/
+│   ├── config.py       Settings：全部超参，环境变量/.env 读取
+│   ├── llm.py          OpenAI 兼容后端：429 退避、持久化缓存、token 统计、JSON 提取
+│   ├── evaluator.py    自适应多数投票、error/wrong 分离、多步 episode 循环
+│   ├── promptdoc.py    PromptDoc 分块（role/rules/format/safety）+ 块级交叉
+│   ├── pareto.py       多目标 Pareto 前沿
+│   ├── metrics.py      per-class P/R/F1、macro-F1、balanced accuracy、McNemar
+│   ├── gate.py         静态门控 → 分数门控 → canary 契约门
+│   ├── mutator.py      字段证据表 + trace、分块/单块/压缩变异、工具描述编辑、critique
+│   ├── store.py        run 目录持久化：prompts / evals / history / state
+│   ├── strategist.py   LLM 策略规划器：选择父节点 / 编辑模式 / focus / 提前停止
+│   ├── evolver.py      主循环：baseline → 变异 → probe → 全量 → 门控 → val → 接受
+│   ├── report.py       summary.json / report.md / learning_curve.png
+│   ├── mock_backend.py 离线确定性后端（单测与冒烟）
+│   └── tasks/          refund / intent / dialogue / toolflow 任务定义
+├── scripts/            数据集生成、评测、消融与多种子脚本
+├── dataset/            各任务的 train / val / test / canary
+├── tests/              单测与 mock 端到端
+└── results/            实验报告、最终 prompt 与汇总表
 ```
 
 依赖方向是一条直线，没有循环依赖：
 
 ```
-evolver ──► evaluator ──► llm / dataset
+evolver ──► evaluator ──► llm / tasks
    │
    ├──► mutator ──► llm
-   ├──► gate    ──► config
+   ├──► gate    ──► config / store
    └──► store
 ```
 
@@ -98,13 +101,13 @@ evolver ──► evaluator ──► llm / dataset
 
 ## 4. 逐个模块讲清楚
 
-### 4.1 `llm.py` — 调模型的两个坑
+### 4.1 `llm.py` — 限流与 reasoning token 控制
 
-**坑1：429 限流。** 这个 API 有并发上限，12 个并发会大量失败。解法：
+**429 限流。** API 有并发上限，并发过高会大量失败。解法：
 - `config.py` 把 `MAX_WORKERS` 降到 4
 - `chat()` 里识别 429/rate_limit 错误，做指数退避 + 随机抖动重试 6 次
 
-**坑2：reasoning 吃光 token。** 这个模型默认带思考过程，思考也会消耗 `max_tokens`。预算给小了就返回空字符串。解法：
+**reasoning 消耗 token。** 部分模型默认带思考过程，思考也计入 `max_tokens`；预算过小时会返回空字符串。解法：
 
 ```python
 extra = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
@@ -150,7 +153,7 @@ winner = Counter(tools).most_common(1)[0][0]          # 取多数
 输入：当前 prompt、失败样例、**正确样例**、历史修改理由。
 输出：`{"rationale": "修改理由", "prompt": "完整新提示词"}`。
 
-**这里有个踩过的大坑：只给失败样例，模型会推伪相关。**
+**设计要点：只给失败样例，模型容易推出伪相关规则。**
 
 只看到失败样例时，变异器总结出「签收 3~7 天」这种假规则——因为碰巧多数失败样例的天数分布。它写进 prompt 后 train 从 19→24 涨了，却在 2 条原本对的样例上出现回归。
 
@@ -175,15 +178,15 @@ winner = Counter(tools).most_common(1)[0][0]          # 取多数
 
 | 检查 | 函数 | 规则 |
 |---|---|---|
-| 非空 / 长度 | `check_length` | 非空；`len(new) ≤ max(len(old)×2.0+40, 1200)` |
+| 非空 / 长度 | `check_length` | 非空；`len(new) ≤ max(len(old)×2.0+40, 1800)` |
 | 去重 | `check_duplicate` | 与历史版本相似度 > 0.95 或哈希相同 → 拒 |
 | 分数提升 | `check_score` | `new_score - best_score ≥ MIN_GAIN (0.02)` |
 | 回归容忍 | `check_score` | 原本通过的样例里，变失败的条数 ≤ 2 |
 
-**两个参数是踩坑后调出来的：**
+**两个关键参数：**
 
-1. **长度上限下限 1200**：最初是 `len(old) * 1.25 + 40`，而初始 prompt 只有 109 字符，上限才 133——变异器想补规则根本写不下，连续 3 轮被拒导致提前停止。后来把 `PROMPT_MIN_LIMIT` 设成 1200，才开始正常进化。
-2. **回归容忍 2 条**：最初严格「有一条回归就否决」。但净提升 +5 条却因 2 条翻转被整轮否决，进化卡死。改成「净提升达标（≥2%）时容忍 ≤2 条回归，超过才拒」。
+1. **长度上限下限 1800**：最初是 `len(old) * 1.25 + 40`，而初始 prompt 只有几十个字符，上限太小——变异器想补规则根本写不下，连续几轮未通过导致提前停止。把 `PROMPT_MIN_LIMIT` 设成 1800 后，进化才正常展开。
+2. **回归容忍**：若严格「有一条回归就否决」，净提升 +5 条却因 2 条翻转被整轮否决，进化会停滞；改为「净提升达标（≥2%）时容忍 ≤2 条回归，超过才拒」。
 
 ---
 
@@ -201,10 +204,10 @@ winner = Counter(tools).most_common(1)[0][0]          # 取多数
 }
 ```
 
-- 每次 `add()` 自动落盘 `results/history.json` 和 `results/prompts/vNN.txt`（可回滚的完整快照）
+- 每次 `add()` 自动落盘到 run 目录的 `history.json` 和 `prompts/vNNN.txt`（可回滚的完整快照）
 - `diff` 是父版本到本版本的 unified diff，方便事后看每轮改了什么
 - `best_index` 指向当前最佳版本；`best()` 返回它。停止时选的是 **best 而不是最后一个版本**（最后几轮可能变差）
-- 被拒的版本也会记录（`accepted=False`，分数可为 `None`），保留完整尝试历史
+- 未通过的版本也会记录（`accepted=False`，分数可为 `None`），保留完整尝试历史
 
 `seen_before()` 用 `difflib.SequenceMatcher` 算相似度，防止来回震荡改回旧版本。
 
@@ -294,40 +297,31 @@ held-out 也满分，说明学到的是**通用规则**而不是死记 train 样
 |---|---|---|---|
 | 评估不可靠 | 同 prompt 两次评测结果不同 | 自适应多数投票（2 次一致即停，分歧补第 3 次） | `evaluator._decide` |
 | 评估不可靠 | LLM 输出空/带废话 | 空输出重试 + 多层 JSON 提取 | `evaluator._one_call`, `llm.extract_json` |
-| 防退化 | 改完变差 / 越改越差 | 门控：提升 ≥2%、回归 ≤2 条、长度上限、去重 | `gate.Gate.check_*` |
-| 防退化 | 改坏了回不去 | 全版本快照 + diff，停止时取历史 best | `store.Store` |
-| 收敛 | 反复震荡 / 死循环 | 相似度去重 + 连续 3 轮无提升停止 + 最大轮数 12 | `store.seen_before`, `evolver.main` |
-| 收敛 | 每轮全量评测太慢 | 前 8 条小回归集先粗筛 | `evolver.probe` |
-| 变异质量 | 模型瞎猜伪相关规则 | 同时喂正确样例作对照 + 历史理由防重复 | `mutator.mutate` |
+| 防退化 | 改完变差 / 越改越差 | 门控：提升 ≥2%、回归 ≤2 条、长度上限、去重 | `gate.basic_issues / score_issues / canary_issues` |
+| 防退化 | 改坏了回不去 | 全版本快照 + diff，停止时取历史 best | `store.RunStore` |
+| 收敛 | 反复震荡 / 死循环 | 相似度去重 + val 连续 patience 轮无提升停止 + 最大轮数 | `store.RunStore`, `evolver.py` |
+| 收敛 | 每轮全量评测太慢 | 分层 probe 先粗筛（vote=1，父节点结果缓存） | `evolver.py` |
+| 变异质量 | 模型归纳出伪相关规则 | 同时喂正确样例作对照 + 历史理由防重复 | `mutator.mutate` |
 
 ---
 
 ## 7. 如何读实验结果
 
-跑完 `python3 src/evolver.py` 后看：
+运行 `python -m selfevolve.evolver --task refund --quick` 后，在 `--run-dir` 指定目录下查看：
 
 ```bash
-cat results/summary.json        # 最终摘要：baseline vs final、各版本分数
-cat results/run.log             # 逐轮日志：变异理由、探测、门控决定
-python3 src/plot.py             # 终端表格 + learning_curve.png
-cat results/prompts/v01.txt     # 某版本完整 prompt
-python3 -c "import json;print(json.load(open('results/history.json'))['versions'][1]['diff'])"  # 看 diff
+cat runs/quick/summary.json        # 最终摘要：baseline vs final、各版本分数
+cat runs/quick/report.md           # 学习曲线、per-class 指标、版本演进与用量
+ls runs/quick/prompts/             # 各版本完整 prompt
 ```
 
-`run.log` 里每条「门控拒绝（…）」都是有用的诊断信号：如果反复出现 `长度超限` 或 `空提示词` 或 `提升不足`，说明对应参数/模块需要调。
+终端日志与 `report.md` 里每条门控未通过原因都是有用的诊断信号：如果反复出现 `长度超限`、`空提示词` 或 `提升不足`，说明对应参数/模块需要调整。
 
 ---
 
 ## 8. 换成你自己的任务怎么改
 
-本项目是一个**范式**，换任务只动 3 个地方：
-
-1. **`dataset/*.json`**：换成你的任务样例，`expected` 换成你的标准答案（比如分类标签、抽取字段）
-2. **`evaluator.py`**：改 `score_case` 的打分逻辑（分类→标签相等；抽取→字段匹配；生成→LLM 裁判/规则校验）
-3. **`evolver.py` 的 `INITIAL_PROMPT`**：写一个「什么规则都不给」的最小 prompt
-4. **`mutator.py` 的 `MUTATOR_SYSTEM`**：告诉它你的任务是什么、要求什么格式、规则从样例归纳
-
-其余模块（门控、store、主循环、投票）基本原样可用。
+本项目是一个**范式**，换任务只需实现 `selfevolve/tasks/base.py::BaseTask`（`load / initial_prompt / tools_description / build_messages / parse_tool / score_case / contract_issues / mutator_system / solution_prompt`），在 `selfevolve/tasks/__init__.py` 注册后通过 `--task yourtask` 使用；评测、门控、搜索、报告、缓存与预算全部复用。
 
 **任务设计三原则**（决定项目有没有价值）：
 - 有「可学会但没告诉它」的知识 → 否则 baseline 就满分
@@ -336,16 +330,16 @@ python3 -c "import json;print(json.load(open('results/history.json'))['versions'
 
 ---
 
-## 9. 已知局限与进阶方向
+## 9. 可扩展方向
 
-| 局限 | 现象 | 进阶做法 |
+| 方向 | 当前状态 | 可继续推进 |
 |---|---|---|
-| 一轮就收敛 | 本任务 baseline 57% → 1 轮 100%，学习曲线太短 | 拆出多层级规则（先判类型再判阈值）、让失败样例有依赖顺序 |
-| 单路径贪心 | 只保留 1 个 best，可能陷局部最优 | beam search 保留 top-k 候选；定期插入"大改探索" |
-| 只改 prompt | 工具描述、few-shot 样例都不动 | 扩展变异器同时改写工具描述 / 增删样例 |
-| 没有统计显著性 | 提升阈值是写死的 2% | 按样例数算标准差，要求提升 > 1 个标准差 |
-| 成本不可控 | 每轮 = 2~3 次全量评测 | 缓存未变部分的评测结果、按失败类型分组采样 |
-| 只测单轮独立 | 没有多步任务（工具调用链） | 把评测改成多轮对话 + 最终状态检查 |
+| 更长学习曲线 | 当前任务 1–2 轮可收敛 | 拆出多层级规则（先判类型再判阈值）、让失败样例有依赖顺序 |
+| 搜索深度 | Pareto 前沿 + crossover + 策略规划器，quick 下 beam=1 | 多目标 beam 搜索、大改探索 |
+| 多组件进化 | 已支持 system prompt 分块与工具描述 | 扩展到输出 schema、few-shot 自动增删、子 prompt |
+| 统计显著性 | 增益阈值 + McNemar p | 按样例数动态设阈值，强制显著性 |
+| 成本控制 | 持久化缓存、预算、probe 粗筛 | 缓存未变部分评测、按失败类型分组采样 |
+| 多步任务 | toolflow 支持多步工具调用与轨迹计分 | 长轨迹、工具失败状态机、真实 API |
 
 ---
 
